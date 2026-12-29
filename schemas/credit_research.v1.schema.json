@@ -1,0 +1,850 @@
+{
+  "$defs": {
+    "BenchmarkOut": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "metric": {
+          "enum": [
+            "oas",
+            "effective_yield",
+            "yield",
+            "yield_spread",
+            "total_return_index",
+            "differential"
+          ],
+          "title": "Metric",
+          "type": "string"
+        },
+        "metric_label": {
+          "title": "Metric Label",
+          "type": "string"
+        },
+        "segment": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Segment"
+        },
+        "segment_label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Segment Label"
+        },
+        "credit_grade": {
+          "anyOf": [
+            {
+              "enum": [
+                "investment_grade",
+                "high_yield"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Credit Grade"
+        },
+        "provider": {
+          "title": "Provider",
+          "type": "string"
+        },
+        "unit": {
+          "enum": [
+            "bps",
+            "percent",
+            "index"
+          ],
+          "title": "Unit",
+          "type": "string"
+        },
+        "source_unit": {
+          "anyOf": [
+            {
+              "enum": [
+                "percent",
+                "index"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Source Unit"
+        },
+        "unit_conversion": {
+          "title": "Unit Conversion",
+          "type": "string"
+        },
+        "frequency": {
+          "title": "Frequency",
+          "type": "string"
+        },
+        "source_definition": {
+          "title": "Source Definition",
+          "type": "string"
+        },
+        "licensing": {
+          "title": "Licensing",
+          "type": "string"
+        },
+        "latest_value": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Latest Value"
+        },
+        "latest_date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Latest Date"
+        },
+        "changes": {
+          "items": {
+            "$ref": "#/$defs/ChangeOut"
+          },
+          "title": "Changes",
+          "type": "array"
+        },
+        "statistics": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StatsOut"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "freshness": {
+          "$ref": "#/$defs/FreshnessOut"
+        },
+        "availability": {
+          "title": "Availability",
+          "type": "string"
+        },
+        "missing_rows": {
+          "title": "Missing Rows",
+          "type": "integer"
+        },
+        "revisions": {
+          "title": "Revisions",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "metric",
+        "metric_label",
+        "segment",
+        "segment_label",
+        "credit_grade",
+        "provider",
+        "unit",
+        "source_unit",
+        "unit_conversion",
+        "frequency",
+        "source_definition",
+        "licensing",
+        "latest_value",
+        "latest_date",
+        "changes",
+        "statistics",
+        "freshness",
+        "availability",
+        "missing_rows",
+        "revisions"
+      ],
+      "title": "BenchmarkOut",
+      "type": "object"
+    },
+    "ChangeOut": {
+      "additionalProperties": false,
+      "properties": {
+        "observations": {
+          "title": "Observations",
+          "type": "integer"
+        },
+        "prior_date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Prior Date"
+        },
+        "prior_value": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Prior Value"
+        },
+        "change": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Change"
+        }
+      },
+      "required": [
+        "observations",
+        "prior_date",
+        "prior_value",
+        "change"
+      ],
+      "title": "ChangeOut",
+      "type": "object"
+    },
+    "FreshnessOut": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "title": "Status",
+          "type": "string"
+        },
+        "latest_observation_date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Latest Observation Date"
+        },
+        "business_days_elapsed": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Business Days Elapsed"
+        },
+        "detail": {
+          "title": "Detail",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "latest_observation_date",
+        "business_days_elapsed",
+        "detail"
+      ],
+      "title": "FreshnessOut",
+      "type": "object"
+    },
+    "FundEffectOut": {
+      "additionalProperties": false,
+      "properties": {
+        "ticker": {
+          "title": "Ticker",
+          "type": "string"
+        },
+        "category": {
+          "title": "Category",
+          "type": "string"
+        },
+        "rate_duration_years": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Rate Duration Years"
+        },
+        "rate_duration_type": {
+          "title": "Rate Duration Type",
+          "type": "string"
+        },
+        "spread_duration_years": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Spread Duration Years"
+        },
+        "spread_basis": {
+          "title": "Spread Basis",
+          "type": "string"
+        },
+        "rate_effect_pct": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Rate Effect Pct"
+        },
+        "spread_effect_pct": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Spread Effect Pct"
+        },
+        "total_pct": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Total Pct"
+        },
+        "notes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Notes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "ticker",
+        "category",
+        "rate_duration_years",
+        "rate_duration_type",
+        "spread_duration_years",
+        "spread_basis",
+        "rate_effect_pct",
+        "spread_effect_pct",
+        "total_pct",
+        "notes"
+      ],
+      "title": "FundEffectOut",
+      "type": "object"
+    },
+    "HypotheticalOut": {
+      "additionalProperties": false,
+      "properties": {
+        "note": {
+          "title": "Note",
+          "type": "string"
+        },
+        "credit_premium_example": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PremiumOut"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "scenarios": {
+          "items": {
+            "$ref": "#/$defs/ScenarioOut"
+          },
+          "title": "Scenarios",
+          "type": "array"
+        },
+        "scenario_method": {
+          "title": "Scenario Method",
+          "type": "string"
+        }
+      },
+      "required": [
+        "note",
+        "credit_premium_example",
+        "scenarios",
+        "scenario_method"
+      ],
+      "title": "HypotheticalOut",
+      "type": "object"
+    },
+    "ObservationOut": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "title": "Kind",
+          "type": "string"
+        },
+        "subject": {
+          "title": "Subject",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "detail": {
+          "title": "Detail",
+          "type": "string"
+        },
+        "supporting": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Supporting",
+          "type": "array"
+        },
+        "observation_dates": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Observation Dates",
+          "type": "array"
+        },
+        "methodology": {
+          "title": "Methodology",
+          "type": "string"
+        },
+        "window": {
+          "title": "Window",
+          "type": "string"
+        },
+        "provenance": {
+          "title": "Provenance",
+          "type": "string"
+        },
+        "limitations": {
+          "title": "Limitations",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "subject",
+        "title",
+        "detail",
+        "supporting",
+        "observation_dates",
+        "methodology",
+        "window",
+        "provenance",
+        "limitations"
+      ],
+      "title": "ObservationOut",
+      "type": "object"
+    },
+    "ObservedOut": {
+      "additionalProperties": false,
+      "properties": {
+        "benchmarks": {
+          "items": {
+            "$ref": "#/$defs/BenchmarkOut"
+          },
+          "title": "Benchmarks",
+          "type": "array"
+        },
+        "differentials": {
+          "items": {
+            "$ref": "#/$defs/BenchmarkOut"
+          },
+          "title": "Differentials",
+          "type": "array"
+        }
+      },
+      "required": [
+        "benchmarks",
+        "differentials"
+      ],
+      "title": "ObservedOut",
+      "type": "object"
+    },
+    "PremiumOut": {
+      "additionalProperties": false,
+      "properties": {
+        "hypothetical": {
+          "const": true,
+          "title": "Hypothetical",
+          "type": "boolean"
+        },
+        "spread_bps": {
+          "pattern": "^-?\\d+(\\.\\d+)?$",
+          "title": "Spread Bps",
+          "type": "string"
+        },
+        "spread_source": {
+          "title": "Spread Source",
+          "type": "string"
+        },
+        "default_probability_pct": {
+          "pattern": "^-?\\d+(\\.\\d+)?$",
+          "title": "Default Probability Pct",
+          "type": "string"
+        },
+        "recovery_pct": {
+          "pattern": "^-?\\d+(\\.\\d+)?$",
+          "title": "Recovery Pct",
+          "type": "string"
+        },
+        "assumption_basis": {
+          "const": "user_assumption",
+          "title": "Assumption Basis",
+          "type": "string"
+        },
+        "loss_given_default_pct": {
+          "pattern": "^-?\\d+(\\.\\d+)?$",
+          "title": "Loss Given Default Pct",
+          "type": "string"
+        },
+        "expected_loss_bps": {
+          "pattern": "^-?\\d+(\\.\\d+)?$",
+          "title": "Expected Loss Bps",
+          "type": "string"
+        },
+        "residual_spread_bps": {
+          "pattern": "^-?\\d+(\\.\\d+)?$",
+          "title": "Residual Spread Bps",
+          "type": "string"
+        },
+        "breakeven_default_probability_pct": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Breakeven Default Probability Pct"
+        },
+        "formula": {
+          "title": "Formula",
+          "type": "string"
+        },
+        "interpretation": {
+          "title": "Interpretation",
+          "type": "string"
+        }
+      },
+      "required": [
+        "hypothetical",
+        "spread_bps",
+        "spread_source",
+        "default_probability_pct",
+        "recovery_pct",
+        "assumption_basis",
+        "loss_given_default_pct",
+        "expected_loss_bps",
+        "residual_spread_bps",
+        "breakeven_default_probability_pct",
+        "formula",
+        "interpretation"
+      ],
+      "title": "PremiumOut",
+      "type": "object"
+    },
+    "ScenarioOut": {
+      "additionalProperties": false,
+      "properties": {
+        "hypothetical": {
+          "const": true,
+          "title": "Hypothetical",
+          "type": "boolean"
+        },
+        "key": {
+          "title": "Key",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "government_yield_change_bps": {
+          "pattern": "^-?\\d+(\\.\\d+)?$",
+          "title": "Government Yield Change Bps",
+          "type": "string"
+        },
+        "ig_spread_change_bps": {
+          "pattern": "^-?\\d+(\\.\\d+)?$",
+          "title": "Ig Spread Change Bps",
+          "type": "string"
+        },
+        "hy_spread_change_bps": {
+          "pattern": "^-?\\d+(\\.\\d+)?$",
+          "title": "Hy Spread Change Bps",
+          "type": "string"
+        },
+        "funds": {
+          "items": {
+            "$ref": "#/$defs/FundEffectOut"
+          },
+          "title": "Funds",
+          "type": "array"
+        }
+      },
+      "required": [
+        "hypothetical",
+        "key",
+        "name",
+        "government_yield_change_bps",
+        "ig_spread_change_bps",
+        "hy_spread_change_bps",
+        "funds"
+      ],
+      "title": "ScenarioOut",
+      "type": "object"
+    },
+    "StatsOut": {
+      "additionalProperties": false,
+      "properties": {
+        "sample_start": {
+          "format": "date",
+          "title": "Sample Start",
+          "type": "string"
+        },
+        "sample_end": {
+          "format": "date",
+          "title": "Sample End",
+          "type": "string"
+        },
+        "observation_count": {
+          "title": "Observation Count",
+          "type": "integer"
+        },
+        "sample_years": {
+          "pattern": "^-?\\d+(\\.\\d+)?$",
+          "title": "Sample Years",
+          "type": "string"
+        },
+        "short_sample": {
+          "title": "Short Sample",
+          "type": "boolean"
+        },
+        "mean": {
+          "pattern": "^-?\\d+(\\.\\d+)?$",
+          "title": "Mean",
+          "type": "string"
+        },
+        "median": {
+          "pattern": "^-?\\d+(\\.\\d+)?$",
+          "title": "Median",
+          "type": "string"
+        },
+        "minimum": {
+          "pattern": "^-?\\d+(\\.\\d+)?$",
+          "title": "Minimum",
+          "type": "string"
+        },
+        "minimum_date": {
+          "format": "date",
+          "title": "Minimum Date",
+          "type": "string"
+        },
+        "maximum": {
+          "pattern": "^-?\\d+(\\.\\d+)?$",
+          "title": "Maximum",
+          "type": "string"
+        },
+        "maximum_date": {
+          "format": "date",
+          "title": "Maximum Date",
+          "type": "string"
+        },
+        "latest_percentile": {
+          "pattern": "^-?\\d+(\\.\\d+)?$",
+          "title": "Latest Percentile",
+          "type": "string"
+        },
+        "latest_zscore": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Latest Zscore"
+        },
+        "rolling_mean_63_obs": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Rolling Mean 63 Obs"
+        }
+      },
+      "required": [
+        "sample_start",
+        "sample_end",
+        "observation_count",
+        "sample_years",
+        "short_sample",
+        "mean",
+        "median",
+        "minimum",
+        "minimum_date",
+        "maximum",
+        "maximum_date",
+        "latest_percentile",
+        "latest_zscore",
+        "rolling_mean_63_obs"
+      ],
+      "title": "StatsOut",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "source_lab": {
+      "const": "fixed_income_lab",
+      "default": "fixed_income_lab",
+      "title": "Source Lab",
+      "type": "string"
+    },
+    "generated_at": {
+      "format": "date-time",
+      "title": "Generated At",
+      "type": "string"
+    },
+    "as_of_date": {
+      "format": "date",
+      "title": "As Of Date",
+      "type": "string"
+    },
+    "research_only": {
+      "const": true,
+      "title": "Research Only",
+      "type": "boolean"
+    },
+    "executable": {
+      "const": false,
+      "title": "Executable",
+      "type": "boolean"
+    },
+    "acquisition_eligible": {
+      "const": false,
+      "title": "Acquisition Eligible",
+      "type": "boolean"
+    },
+    "licensing_notice": {
+      "title": "Licensing Notice",
+      "type": "string"
+    },
+    "observed": {
+      "$ref": "#/$defs/ObservedOut"
+    },
+    "observations": {
+      "items": {
+        "$ref": "#/$defs/ObservationOut"
+      },
+      "title": "Observations",
+      "type": "array"
+    },
+    "hypothetical": {
+      "$ref": "#/$defs/HypotheticalOut"
+    },
+    "limitations": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Limitations",
+      "type": "array"
+    },
+    "warnings": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Warnings",
+      "type": "array"
+    }
+  },
+  "required": [
+    "generated_at",
+    "as_of_date",
+    "research_only",
+    "executable",
+    "acquisition_eligible",
+    "licensing_notice",
+    "observed",
+    "observations",
+    "hypothetical",
+    "limitations",
+    "warnings"
+  ],
+  "title": "CreditResearchV1",
+  "type": "object"
+}

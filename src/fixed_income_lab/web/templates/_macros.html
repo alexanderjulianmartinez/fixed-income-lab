@@ -1,0 +1,22 @@
+{% macro badge(status) -%}<span class="badge b-{{ status }}">{{ status }}</span>{%- endmacro %}
+{% macro plot(id, fig) -%}
+<div class="chart"><div id="{{ id }}"></div></div>
+<script>(function(){
+  const f = {{ fig | replace("</", "<\\/") | safe }};
+  Plotly.newPlot("{{ id }}", f.data, f.layout, {displaylogo:false, responsive:true}).then(function(gd){
+    if (f.layout.xaxis && f.layout.xaxis.type === "category") return;
+    // time-series charts: rescale y to the visible x window after zoom / range buttons
+    gd.on("plotly_relayout", function(ev){
+      if (!("xaxis.range[0]" in ev) && !("xaxis.range" in ev) && !("xaxis.autorange" in ev)) return;
+      if (typeof gd.data[0].x[0] !== "string") return;
+      const r = gd.layout.xaxis.range; const lo = String(r[0]), hi = String(r[1]);
+      let mn = Infinity, mx = -Infinity;
+      gd.data.forEach(function(t){ t.x.forEach(function(x, i){ const y = t.y[i];
+        if (y !== null && x >= lo && x <= hi) { if (y < mn) mn = y; if (y > mx) mx = y; } }); });
+      if (mn === Infinity) return;
+      const pad = (mx - mn) * 0.08 || 0.5;
+      Plotly.relayout(gd, {"yaxis.range": [mn - pad, mx + pad]});
+    });
+  });
+})();</script>
+{%- endmacro %}

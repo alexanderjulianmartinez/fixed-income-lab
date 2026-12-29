@@ -1,0 +1,153 @@
+{% extends "base.html" %}{% from "_macros.html" import badge %}
+{% block title %}Cash Desk · Fixed Income Lab{% endblock %}
+{% macro calc(r) -%}
+<tr class="calc {{ 'bench' if r.kind == 'market_benchmark' else '' }}"><td></td><td colspan="13" class="small">
+<span class="note">Normalize:</span> {{ r.comparable.formula }} <span class="note">({{ "exact" if r.comparable.comparability == "exact" else ("estimate" if r.comparable.comparability == "annualized_estimate" else "unsupported") }})</span>
+· <span class="note">Tax rate:</span> {{ r.tax_rate_formula }}
+· <span class="note">After-tax:</span> {{ r.after_tax_formula }}
+{% if r.kind == "market_benchmark" and r.quoted_basis_after_tax is not none %}<br><span class="note">On the quoted bond-equivalent basis (no compounding, not like-for-like with an APY): {{ fmt(r.published_yield, 2) }}% × (1 − {{ fmt(r.effective_tax_rate, 1) }}%) = {{ fmt(r.quoted_basis_after_tax, 4) }}%</span>{% endif %}
+<details><summary>Liquidity, protection &amp; assumptions</summary>
+<ul class="compact">{% if r.source_reference %}<li><strong>Source:</strong> {% if r.source_reference.startswith("http") %}<a href="{{ r.source_reference }}" target="_blank" rel="noopener">{{ r.source_reference }}</a>{% else %}{{ r.source_reference }}{% endif %}{% if r.kind == "cash_product" %} — {{ VERIFICATION.get(r.verification_status, r.verification_status) }}{% endif %}</li>{% endif %}
+<li><strong>Liquidity:</strong> {{ r.liquidity }}</li>
+{% if r.liquidity_requirement %}<li><strong>Your liquidity requirement:</strong> {{ r.liquidity_requirement }}</li>{% endif %}
+<li><strong>Protection / risk:</strong> {{ r.risk }}</li>
+<li><strong>Tax treatment:</strong> fed {{ r.tax_treatment.federal }} · state {{ r.tax_treatment.state }}{% if r.tax_treatment.state_taxable_fraction is not none %} ({{ r.tax_treatment.state_taxable_fraction }}){% endif %} · local {{ r.tax_treatment.local }}{% if r.tax_treatment.local_taxable_fraction is not none %} ({{ r.tax_treatment.local_taxable_fraction }}){% endif %} [{{ r.tax_treatment.basis }}]</li>
+<li><strong>Freshness:</strong> {{ r.freshness.detail }}</li>
+{% if r.notes %}<li><strong>Notes:</strong> {{ r.notes }}</li>{% endif %}
+{% for c in r.caveats %}<li>{{ c }}</li>{% endfor %}</ul></details></td></tr>
+{%- endmacro %}
+{% macro row(r) -%}
+<tr class="{{ 'bench' if r.kind == 'market_benchmark' else ('' if r.eligible else 'unranked') }}">
+<td>{% if r.kind == "market_benchmark" %}<span class="badge b-bench">benchmark · not executable</span>
+{% elif r.role == "personal_holding" %}<span class="badge b-ok">personal holding</span>
+{% elif r.role == "acceptance_test" %}<span class="badge b-stale">acceptance test</span>
+{% else %}<span class="badge b-product">external comparison</span>{% endif %}
+{% if r.kind == "cash_product" and not r.eligible %}<br><span class="badge b-stale">not ranked</span>{% endif %}</td>
+<td class="prod">{% if r.kind == "cash_product" %}<strong>{{ r.provider }}</strong> — {{ r.name }}<br><span class="note">{{ r.verification_status | replace("_", " ") }}</span>{% else %}{{ r.name }}<br><span class="note">{{ "Treasury" if r.source == "US_TREASURY" else r.source }} · {{ r.series_id }}</span>{% endif %}
+  {% for c in r.ineligible_reasons %}<br><strong class="small" style="color:var(--warn)">{{ c }}</strong>{% endfor %}</td>
+<td class="n">{{ fmt(r.published_yield, 3) }}%</td>
+<td class="small">{{ r.yield_convention | replace("_", " ") }}</td>
+<td class="n">{% if r.comparable.value is not none %}{{ fmt(r.comparable.value, 3) }}%{% else %}<span class="note">not comparable</span>{% endif %}</td>
+<td class="n">{{ fmt(r.effective_tax_rate, 2) }}%</td>
+<td class="n"><strong>{{ fmt(r.after_tax_yield, 3) }}{% if r.after_tax_yield is not none %}%{% endif %}</strong></td>
+<td class="n">{% if r.annual_income is not none %}${{ fmt(r.annual_income) }}{% else %}—{% endif %}</td>
+<td class="n">{% if r.kind == "cash_product" %}{% if r.balance_usd is not none %}${{ fmt(r.balance_usd) }}<br><span class="note">{{ r.balance_as_of }}</span>{% else %}<span class="note">not recorded</span>{% endif %}{% else %}—{% endif %}</td>
+<td class="n">{% if r.income_on_balance is not none %}${{ fmt(r.income_on_balance) }}{% else %}—{% endif %}</td>
+<td class="n">{{ bps(r.advantage_vs_primary_bps) }}</td>
+<td class="n">{% if r.break_even_vs_primary is not none %}{{ fmt(r.break_even_vs_primary, 3) }}%{% else %}—{% endif %}</td>
+<td>{{ r.observation_date or "—" }}</td><td>{{ badge(r.freshness.status) }}</td>
+</tr>
+{{ calc(r) }}
+{%- endmacro %}
+{% macro head() -%}
+<tr><th>Type</th><th>Product / benchmark</th><th class="n">Quoted yield</th><th>Quoted convention</th><th class="n">Normalized (EAY)</th>
+<th class="n">Tax rate</th><th class="n">After-tax</th><th class="n">Income on ${{ fmt(desk.capital_usd, 0) }}</th><th class="n">Recorded balance</th><th class="n">Income on balance</th>
+<th class="n">vs {{ desk.primary_benchmark.name.split(' ')[0] if desk.primary_benchmark else 'primary' }} (bps)</th><th class="n">Break-even</th><th>Obs. date</th><th>Freshness</th></tr>
+{%- endmacro %}
+{% block content %}
+<h1>Cash Desk</h1>
+<p class="sub">After-tax comparison of your cash products against external products and Treasury benchmarks.
+Tax profile: <strong>{{ desk.tax_profile.label }}</strong>
+{% if desk.tax_profile.is_confirmed %}<span class="badge b-ok">user confirmed</span>{% else %}<span class="badge b-illus">illustrative — unconfirmed</span>{% endif %}
+(federal {{ desk.tax_profile.federal_ordinary_rate }}%, state {{ desk.tax_profile.state_rate }}%, local {{ desk.tax_profile.local_rate }}%, NIIT {{ desk.tax_profile.niit_rate }}%{% if not desk.tax_profile.niit_applies %} not applied{% endif %}; edit <code>config/tax_profile.local.toml</code> (see <code>config/tax_profile.toml</code>)).</p>
+{% if error %}<div class="alert err">{{ error }}</div>{% endif %}
+{% if added %}<div class="alert ok">Recorded cash observation #{{ added }}. Earlier observations are kept.</div>{% endif %}
+{% if saved %}<div class="alert ok">Saved {{ saved }}.</div>{% endif %}
+
+<form class="inline" method="get" action="/cash">
+  <label>Hypothetical capital (USD) <input name="capital" value="{{ desk.capital_usd }}" size="12"></label><button>Recalculate</button>
+  <span class="note">A what-if amount, independent of recorded balances. Recorded personal balance:
+  <strong>{% if desk.recorded_personal_balance is not none %}${{ fmt(desk.recorded_personal_balance) }}{% else %}none recorded{% endif %}</strong>
+  — no cash holding is assumed to be funded. Fully taxable effective rate {{ fmt(desk.fully_taxable_rate, 3) }}%.
+  {% if desk.primary_benchmark %}{{ desk.primary_benchmark.name }} tax-equivalent yield (fully taxable): <strong>{{ fmt(desk.tax_equivalent_yield_of_primary, 3) }}%</strong>.{% endif %}</span>
+</form>
+
+<h2>Personal cash holdings</h2>
+<table>{{ head() }}
+{% for r in desk.personal %}{{ row(r) }}{% else %}<tr><td colspan="14" class="note">No personal holdings recorded. Mark a product as a personal holding below.</td></tr>{% endfor %}
+</table>
+
+<h2>Comparisons: Treasury benchmarks and external products</h2>
+<table>{{ head() }}
+{% for r in desk.benchmarks %}{{ row(r) }}{% endfor %}
+{% for r in desk.comparisons %}{{ row(r) }}{% endfor %}
+</table>
+
+{% set p = desk.primary_benchmark %}
+{% if p and p.comparable.value is not none %}
+<h3>How yields are normalized</h3>
+<div class="report small" style="padding:10px 16px">
+<p>Quotes use different conventions and are not directly comparable. A bank APY already includes compounding. A Treasury par yield is quoted on a <em>bond-equivalent</em> basis (simple annualization without compounding).
+To compare like with like, the desk converts every quote to an <strong>effective annual yield (EAY)</strong> before applying taxes.</p>
+<p>Example — {{ p.name }} ({{ p.series_id }}, {{ p.observation_date }}): quoted {{ fmt(p.published_yield, 2) }}%.
+Assuming the bill is rolled at the same yield, {{ p.comparable.formula }}.
+After tax: {{ p.after_tax_formula }}.
+Multiplying the quoted yield directly gives {{ fmt(p.published_yield, 2) }}% × (1 − {{ fmt(p.effective_tax_rate, 1) }}%) = {{ fmt(p.quoted_basis_after_tax, 5) }}% — the v0.1 "2.687% vs 2.731%" difference is this compounding step, not a calculation error.
+The EAY figure is an annualized estimate: a real bill pays its discount at maturity and the reinvestment yield is not guaranteed.</p>
+<p>7-day SEC yields are compounded weekly to an estimate; T-bill discount yields and realized returns are not converted and are not ranked.</p>
+</div>
+{% endif %}
+<p class="note">"vs" = after-tax yield minus the primary benchmark's after-tax yield. Break-even = the normalized yield the product would need to match the benchmark after tax.
+Only current, comparable, published-source or user-confirmed rates are ranked; unconfirmed, stale, non-comparable and acceptance-test entries are listed but not ranked. A higher estimated yield does not establish suitability.
+Money market funds are not FDIC-insured deposits; sweep programs provide pass-through insurance only within program limits.</p>
+
+<h2>Update your holdings</h2>
+<div class="grid2">
+<form class="entry" method="post" action="/cash/balance" style="grid-template-columns:1fr 1fr">
+  <label>Product * <select name="provider_product">{% for k, m in product_meta.items() %}<option value="{{ k[0] }}||{{ k[1] }}">{{ k[0] }} — {{ k[1] }} ({{ m.role }})</option>{% endfor %}</select></label>
+  <label>Balance (USD) * <input name="balance_usd" required placeholder="e.g. 12000"></label>
+  <label>As of * <input type="date" name="as_of_date" value="{{ today }}" required></label>
+  <label>Source <input name="source_reference" placeholder="manual: app on {{ today }}"></label>
+  <label>&nbsp;<button>Record balance</button></label>
+</form>
+<form class="entry" method="post" action="/cash/product" style="grid-template-columns:1fr 1fr">
+  <label>Product * <select name="provider_product">{% for k, m in product_meta.items() %}<option value="{{ k[0] }}||{{ k[1] }}">{{ k[0] }} — {{ k[1] }} ({{ m.role }})</option>{% endfor %}</select></label>
+  <label>Role <select name="role"><option value="">keep current</option>{% for k, v in ROLES.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></label>
+  <label>Your liquidity requirement <input name="liquidity_requirement" placeholder="e.g. same-day access for emergencies"></label>
+  <label>Notes <input name="notes"></label>
+  <label>&nbsp;<button>Save product settings</button></label>
+</form>
+</div>
+
+<h2>Record a quoted rate</h2>
+<p class="note">Adds a new observation; existing history is never overwritten. Use the rate exactly as quoted, with its convention. To update your own product's yield, record a new observation with verification "Confirmed by the user".</p>
+<form class="entry" method="post" action="/cash">
+  <label>Provider * <input name="provider" required></label>
+  <label>Product name * <input name="product_name" required></label>
+  <label>Category * <select name="category">{% for k, v in CATEGORIES.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></label>
+  <label>Role <select name="role"><option value="">keep current / external comparison</option>{% for k, v in ROLES.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></label>
+  <label>Quoted yield (%) * <input name="published_yield" required placeholder="4.05"></label>
+  <label>Yield convention * <select name="yield_convention">{% for k in CASH_CONVENTIONS %}<option value="{{ k }}">{{ CONVENTIONS[k] }}</option>{% endfor %}</select></label>
+  <label>Observation date * <input type="date" name="observation_date" value="{{ today }}" required></label>
+  <label>Verification * <select name="verification_status">{% for k, v in VERIFICATION.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></label>
+  <label>Source URL or reference * <input name="source_reference" required placeholder="https://… or 'manual: app screenshot'"></label>
+  <label>State tax treatment <select name="state_tax_treatment"><option value="">default for category</option><option>taxable</option><option>exempt</option><option>partial</option><option>unknown</option></select></label>
+  <label>State taxable fraction (0–1, if partial) <input name="state_taxable_fraction"></label>
+  <label>Local tax treatment <select name="local_tax_treatment"><option value="">default for category</option><option>taxable</option><option>exempt</option><option>partial</option><option>unknown</option></select></label>
+  <label>Local taxable fraction (0–1, if partial) <input name="local_taxable_fraction"></label>
+  <label>Tax treatment basis <select name="tax_treatment_basis"><option value="">default</option><option>verified</option><option>user_assumption</option><option>simplified_estimate</option><option>unknown</option></select></label>
+  <label>Deposit insurance <select name="deposit_insurance"><option value="">default for category</option>{% for k, v in INSURANCE.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></label>
+  <label>Expense treatment <input name="expense_treatment" placeholder="e.g. net of 0.09% expense ratio"></label>
+  <label>Liquidity <input name="liquidity" placeholder="default for category"></label>
+  <label>Minimum balance (USD) <input name="minimum_balance_usd"></label>
+  <label>Notes <input name="notes"></label>
+  <label>&nbsp;<button>Record observation</button></label>
+</form>
+
+<h2>Rate history</h2>
+<table>
+<tr><th>#</th><th>Obs. date</th><th>Provider</th><th>Product</th><th>Category</th><th class="n">Yield</th><th>Convention</th><th>Verification</th><th>Tax (state/local, basis)</th><th>Insurance</th><th>Source</th><th>Entered</th></tr>
+{% for h in history %}
+<tr><td>{{ h.id }}</td><td>{{ h.observation_date }}</td><td>{{ h.provider }}</td><td>{{ h.product_name }}</td><td>{{ h.category }}</td>
+<td class="n">{{ h.published_yield }}%</td><td class="small">{{ h.yield_convention }}</td><td class="small">{{ h.verification_status }}</td>
+<td class="small">{{ h.state_tax_treatment }}/{{ h.local_tax_treatment }}, {{ h.tax_treatment_basis }}</td><td class="small">{{ h.deposit_insurance }}</td>
+<td class="small">{{ h.source_reference }}</td><td class="small">{{ h.entered_at }}</td></tr>
+{% else %}<tr><td colspan="12" class="note">No observations yet.</td></tr>{% endfor %}
+</table>
+<h2>Balance history</h2>
+<table style="width:auto">
+<tr><th>#</th><th>As of</th><th>Provider</th><th>Product</th><th class="n">Balance</th><th>Source</th><th>Entered</th></tr>
+{% for b in balances %}<tr><td>{{ b.id }}</td><td>{{ b.as_of_date }}</td><td>{{ b.provider }}</td><td>{{ b.product_name }}</td><td class="n">${{ b.balance_usd }}</td><td class="small">{{ b.source_reference }}</td><td class="small">{{ b.entered_at }}</td></tr>
+{% else %}<tr><td colspan="7" class="note">No balances recorded.</td></tr>{% endfor %}
+</table>
+{% endblock %}

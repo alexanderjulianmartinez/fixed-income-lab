@@ -1,0 +1,69 @@
+{% extends "base.html" %}{% from "_macros.html" import plot %}
+{% block title %}Fund comparison · Fixed Income Lab{% endblock %}
+{% block content %}
+<p class="small"><a href="/funds">← Funds</a></p>
+<h1>Fund comparison and scenario workspace</h1>
+<p class="sub">Observed fund performance and <strong>modeled</strong> Treasury strategies (dotted lines) over the period they all share. A Treasury yield series is not a total-return index: the modeled lines turn official par yields into returns under stated assumptions. Nothing here is ranked or recommended.</p>
+
+<form class="entry" method="get" action="/funds/compare" style="grid-template-columns:repeat(4, 1fr)">
+  <fieldset style="grid-column:1/-1;border:0;padding:0;margin:0">
+    <span class="note">Funds with history:</span>
+    {% for v in desk.views.values() if v.series %}<label style="display:inline;font-size:13px;margin-right:10px"><input type="checkbox" name="k" value="{{ v.ticker }}" {{ "checked" if v.ticker in keys }}> {{ v.ticker }}</label>{% endfor %}
+    <br><span class="note">Modeled Treasury strategies:</span>
+    {% for k, s in desk.modeled.items() %}<label style="display:inline;font-size:13px;margin-right:10px"><input type="checkbox" name="k" value="{{ k }}" {{ "checked" if k in keys }}> {{ s.label.replace("Modeled: ", "") }}</label>{% endfor %}
+  </fieldset>
+  <label>From (optional) <input type="date" name="start" value="{{ start }}"></label>
+  <label>To (optional) <input type="date" name="end" value="{{ end }}"></label>
+  <label>Hypothetical capital for income (USD) <input name="capital" value="{{ capital }}"></label>
+  <label>&nbsp;<button>Compare</button></label>
+</form>
+
+{% if comp %}
+{% if comp.missing %}<div class="alert err">No performance series for: {{ comp.missing|join(", ") }} (no automated history; nothing is estimated in its place).</div>{% endif %}
+{% if comp.aligned %}
+<h2>Historical comparison: {{ comp.aligned.start }} to {{ comp.aligned.end }}</h2>
+<p class="note">Common window: the latest first date and earliest last date of the selected series ({{ comp.aligned.frequency }}, {{ comp.aligned.dates|length }} shared dates). Month-end data are used when any series is month-end. Statistics below are computed on this aligned series.{% if comp.mixed_kinds %} <strong>The selection mixes {{ comp.series|map(attribute="kind_label")|unique|join(" and ") }}: they are not like-for-like.</strong>{% endif %}</p>
+{{ plot("growth", growth) }}
+<table><thead><tr><th>Series</th><th>Kind</th><th class="num">Total return</th><th class="num">Annualized</th><th class="num">Volatility</th><th class="num">Max drawdown</th><th>Peak → trough</th><th class="num">Growth of 10,000</th></tr></thead><tbody>
+{% for s in comp.series %}{% set st = comp.stats.get(s.key) %}
+<tr><td>{{ labels[s.key] }}</td><td class="small">{{ s.kind_label }}</td>
+{% if st %}<td class="num">{{ pct(st.total_pct, 2) }}</td><td class="num">{{ pct(st.annualized_pct, 2) }}</td><td class="num">{{ pct(st.volatility_pct, 2) }}</td><td class="num">{{ pct(st.drawdown.depth_pct, 2) if st.drawdown else "—" }}</td><td class="small">{% if st.drawdown and st.drawdown.depth_pct < 0 %}{{ st.drawdown.peak_date }} → {{ st.drawdown.trough_date }}{% endif %}</td><td class="num">{{ "{:,.0f}".format(comp.aligned.growth[s.key][-1]|float) }}</td>
+{% else %}<td colspan="6" class="note">starts after the common window</td>{% endif %}</tr>{% endfor %}
+</tbody></table>
+{% for s in comp.series if s.kind == "modeled_total_return" %}<p class="note">{{ s.label }}: {{ s.note }}</p>{% endfor %}
+{% else %}<p class="note">The selected series have no overlapping period.</p>{% endif %}
+{% endif %}
+
+{% if selected %}
+<h2>Current characteristics</h2>
+<table><thead><tr><th>Fund</th><th class="num">Published yield</th><th class="num">Comparable annual</th><th class="num">After-tax yield</th><th class="num">After-tax income on {{ usd(capital) }}</th><th class="num">Duration</th><th class="num">Expense</th><th class="num">Below IG / NR</th><th>Liquidity</th></tr></thead><tbody>
+{% for v in selected %}{% set inc = v.income_on(capital) %}
+<tr><td><a href="/funds/{{ v.ticker }}">{{ v.ticker }}</a><br><span class="note">{{ v.fund.category_label }}</span></td>
+<td class="num">{% if v.yield_obs %}{{ v.yield_obs.value }}%<br><span class="note">{{ v.yield_obs.spec.label }}, {{ v.yield_obs.as_of }}</span>{% else %}—{% endif %}</td>
+<td class="num">{{ pct(v.yield_normalized.value, 3) if v.yield_normalized and v.yield_normalized.usable else "—" }}</td>
+<td class="num">{% if v.after_tax_estimate is not none %}{{ pct(v.after_tax_estimate, 2) }}{% elif v.after_tax_low is not none %}{{ pct(v.after_tax_low, 2) }}–{{ pct(v.after_tax_high, 2) }}<br><span class="note">range</span>{% else %}—{% endif %}</td>
+<td class="num">{% if inc[0] is not none %}{{ usd(inc[0]) }}{% elif inc[1] is not none %}{{ usd(inc[1]) }}–{{ usd(inc[2]) }}{% else %}—{% endif %}</td>
+<td class="num">{{ "%.2f"|format(v.duration.value|float) ~ " y" if v.duration else "—" }}</td>
+<td class="num">{{ v.expense.value ~ "%" if v.expense else "—" }}</td>
+<td class="num">{{ pct(v.below_ig_pct, 1) if v.below_ig_pct is not none else "—" }}</td>
+<td class="small" style="max-width:320px">{{ v.liquidity }}</td></tr>{% endfor %}
+{% for r in alternatives %}
+<tr><td>{{ r.name if r.kind == "market_benchmark" else r.provider ~ " " ~ r.name }}<br><span class="note">{{ "direct Treasury benchmark (not a quote)" if r.kind == "market_benchmark" else "cash · " ~ r.verification_status }}</span></td>
+<td class="num">{{ r.published_yield ~ "%" if r.published_yield is not none else "—" }}<br><span class="note">{{ r.yield_convention }}</span></td>
+<td class="num">{{ pct(r.comparable.value, 3) if r.comparable.usable else "—" }}</td>
+<td class="num">{{ pct(r.after_tax_yield, 2) if r.after_tax_yield is not none else "—" }}</td>
+<td class="num">{{ usd(capital * r.after_tax_yield / 100) if r.after_tax_yield is not none else "—" }}</td>
+<td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="small">{{ r.liquidity }}</td></tr>{% endfor %}
+</tbody></table>
+<p class="note">Income = capital × comparable annual yield × (1 − effective tax rate): an estimate at today's published yield, not a forecast and not total return (prices move). Fund yields are net of expenses (SEC methodology), so the expense ratio is not subtracted again. A range means the fund's tax disclosure is missing. Cash and Treasury rows come from the Cash Desk with their own conventions and verification.</p>
+
+<h2>Interest-rate scenarios</h2>
+{% if scenario_fig %}
+<table><thead><tr><th>Fund</th><th>Duration (type, as of)</th>{% for b in shifts %}<th class="num">{{ "%+d"|format(b) }} bp</th>{% endfor %}</tr></thead><tbody>
+{% for v in selected %}<tr><td>{{ v.ticker }}</td>{% if v.scenarios %}<td class="small">{{ v.duration.value }} y ({{ v.duration.spec.label|lower }}, {{ v.duration.as_of }})</td>{% for sc in v.scenarios %}<td class="num">{{ pct(sc.price_change_pct, 2, True) }}</td>{% endfor %}{% else %}<td class="note" colspan="{{ shifts|length + 1 }}">no published duration observed: no estimate</td>{% endif %}</tr>{% endfor %}
+</tbody></table>
+{{ plot("scen", scenario_fig) }}
+<p class="note">Estimated price change ≈ −duration × yield change. {{ parallel_note }} Corporate and high-yield funds also carry credit spread risk, which is a separate source of risk and is not modeled. A bond ETF has no maturity date and does not promise to return principal on any date.</p>
+{% else %}<p class="note">Select funds with a published duration.</p>{% endif %}
+{% endif %}
+{% endblock %}

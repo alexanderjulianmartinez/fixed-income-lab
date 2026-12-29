@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Research · Fixed Income Lab{% endblock %}
+{% block content %}
+<h1>Research</h1>
+<p class="sub">Deterministic daily cash &amp; rates reports generated from stored observations (no LLM). Reports are keyed by market as-of date; regenerating replaces that date's report.</p>
+<form class="inline" method="get" action="/research">
+  <label>Report <select name="report_date" onchange="this.form.submit()">
+  {% for r in reports %}<option value="{{ r }}" {{ "selected" if r == chosen }}>{{ r }}</option>{% endfor %}
+  </select></label>
+  {% if chosen %}<a class="small" href="/reports/{{ chosen }}.md">Markdown</a> · <a class="small" href="/reports/{{ chosen }}.json">JSON</a> · {% endif %}
+  <a class="small" href="/exports/market_benchmarks.v1.json">Market benchmarks export (v1)</a>
+</form>
+{% if report_html %}<div class="report">{{ report_html | safe }}</div>
+{% else %}<div class="alert warn">No reports yet. Run <code>uv run fixed-income-lab report</code> or <code>daily</code>.</div>{% endif %}
+
+<h2>Sources</h2>
+<ul class="compact">
+<li><strong>US Treasury (official)</strong>: Daily Treasury Par Yield Curve Rates (1990–) and Par Real Yield Curve Rates (2003–) from home.treasury.gov, CSV download. Same-day publication (afternoon ET); includes 2- and 4-month maturities. Preferred for current reporting.</li>
+<li><strong>FRED</strong> (Federal Reserve Bank of St. Louis): DGS1MO–DGS30 and DFII5–DFII30, the same Treasury/H.15 data with longer history (from 1962) and about a one-business-day lag. Fetched via {{ "the FRED API" if settings.fred_api_key else "FRED's public CSV download (no API key configured)" }}. Used for long history and as a fallback.</li>
+<li>Both sources are stored separately with their own observation dates and request URLs; overlapping values are compared and differences reported, never overwritten.</li>
+<li><strong>Manual cash observations</strong>: rates you record from providers' published pages. They are records, not verified current offers.</li>
+</ul>
+<h2>Methodology &amp; assumptions</h2>
+<ul class="compact">
+<li>Units: yields in percent; changes and curve spreads in basis points; breakeven proxies in percent; income in USD. Decimal arithmetic throughout.</li>
+<li>Curve spreads (10Y−2Y, 10Y−3M) and breakeven proxies (5Y, 10Y nominal − real) are computed only on dates where both legs were observed.</li>
+<li>Changes: vs previous observation, vs 5 observations earlier, and vs the latest observation on or before 30 calendar days earlier (within 7 days).</li>
+<li>Freshness: a market series is stale after more than {{ settings.market_stale_after_business_days }} US business days (weekends, federal and NYSE holidays excluded) without a newer observation; manual cash rates are stale after {{ settings.cash_stale_after_days }} days.</li>
+<li>Comparable annual yield: APY and effective yields as-is; 7-day SEC yields compounded weekly; CMT yields converted from bond-equivalent (rolled at the same yield for ≤6 months; semiannual otherwise). Discount yields and realized returns are not converted.</li>
+<li>After-tax yield = comparable yield × (1 − effective rate); effective rate = Σ marginal rate × taxable fraction (federal, state, local, NIIT). Direct Treasury interest: federal + NIIT only. Unknown fund treatment is computed as fully taxable.</li>
+<li>Research observation thresholds: Treasury after-tax advantage ≥ {{ settings.treasury_after_tax_advantage_bps }} bps; curve spread 5-observation change ≥ {{ settings.curve_spread_change_5obs_bps }} bps; 10Y real ~1-month change ≥ {{ settings.real_10y_change_1m_bps }} bps. Descriptive, not trading signals.</li>
+</ul>
+<h2>Limitations</h2>
+<ul class="compact">
+<li>CMT yields are interpolated benchmarks, never quotes for a purchasable security. FRED typically lags Treasury's same-day publication by about one business day.</li>
+<li>FRED does not publish 2- and 4-month CMT series; real yields shorter than 5 years are not available and are not fabricated.</li>
+<li>The tax model is a simplified marginal-rate comparison, not a liability calculation (ignores SALT cap interactions, AMT, phase-outs and fund qualification tests) and not personalized tax advice.</li>
+<li>No recommendation to buy or sell is made; Fixed Income Lab has no allocation authority and cannot execute transactions.</li>
+</ul>
+{% endblock %}

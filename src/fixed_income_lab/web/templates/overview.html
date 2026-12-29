@@ -1,0 +1,69 @@
+{% extends "base.html" %}{% from "_macros.html" import badge, plot %}
+{% block title %}Overview · Fixed Income Lab{% endblock %}
+{% block content %}
+{% set b = snap.benchmarks %}{% set d = snap.derived %}
+<h1>Overview</h1>
+<p class="sub">Latest Treasury observation: <strong>{{ ctx.nominal.curve_date or "none" }}</strong>
+ · last successful refresh {{ ctx.last_successful_refresh or "never" }} · page generated {{ ctx.generated_at.strftime("%Y-%m-%d %H:%M UTC") }}.
+ Values are Treasury par yield <em>benchmarks</em> — not executable quotes. Each value comes from the official US Treasury file unless FRED is strictly more recent; both sources are kept.</p>
+
+<div class="cards">
+{% for bid in ["us_treasury_3m", "us_treasury_2y", "us_treasury_10y", "us_treasury_30y", "us_treasury_real_5y", "us_treasury_real_10y"] %}{% set x = b[bid] %}
+  <div class="card">
+    <div class="k">{{ x.spec.label }} <span class="note">{{ x.spec.series_id }}</span></div>
+    <div class="v">{{ fmt(x.value) }}{% if x.value is not none %}%{% endif %}</div>
+    <div class="c">Δ1 {{ bps(x.changes["1_observation"].value_bps) }} · Δ5 {{ bps(x.changes["5_observations"].value_bps) }} · Δ~1m {{ bps(x.changes["approx_1_month"].value_bps) }} bps</div>
+    <div class="c">{{ x.observation_date or "—" }} {{ badge(x.freshness.status) }} <span class="badge b-bench">{{ "Treasury" if x.source == "US_TREASURY" else x.source }}</span></div>
+  </div>
+{% endfor %}
+{% for key, x in d.items() %}
+  <div class="card">
+    <div class="k">{{ x.spec.label }}</div>
+    <div class="v">{% if x.spec.unit == "basis_points" %}{{ fmt(x.value, 0) }} <span class="small">bps</span>{% else %}{{ fmt(x.value) }}%{% endif %}</div>
+    <div class="c">Δ1 {{ bps(x.changes["1_observation"].value_bps) }} · Δ5 {{ bps(x.changes["5_observations"].value_bps) }} · Δ~1m {{ bps(x.changes["approx_1_month"].value_bps) }} bps</div>
+    <div class="c">{{ x.observation_date or "—" }} {{ badge(x.freshness.status) }}</div>
+  </div>
+{% endfor %}
+</div>
+<p class="note">Changes in basis points vs. the previous observation, five observations earlier, and the latest observation on or before 30 days earlier. Spreads and breakevens use only dates on which both legs were observed. Breakeven proxies (nominal − real) include inflation-risk and liquidity premia; they are not inflation forecasts.</p>
+
+<h2>Yield curves</h2>
+<form class="inline" method="get" action="/">
+  <label>Compare against date <input type="date" name="compare" value="{{ compare or '' }}"></label>
+  <button>Compare</button> <a href="/" class="small">reset to ~1 month earlier</a>
+  <span class="note">Comparison curves: nominal {{ nominal_prior.curve_date }}, real {{ real_prior.curve_date }} (latest observed date on or before the requested date).</span>
+</form>
+<div class="grid2">
+  {{ plot("nominal", charts.nominal) }}
+  {{ plot("real", charts.real) }}
+</div>
+<p class="note">Curves: {{ SOURCE_LABELS[ctx.nominal.source] }}; comparison curves use the same source. X axis uses actual maturity spacing. Gaps mean no observation on that date; nothing is interpolated or borrowed from the other source. 2- and 4-month yields come from the official Treasury file (FRED does not publish them). Real yields exist only for 5–30 years.</p>
+
+<h2>History</h2>
+{{ plot("history", charts.history) }}
+<div class="grid2" style="margin-top:14px">
+  {{ plot("spreads", charts.spreads) }}
+  {{ plot("breakevens", charts.breakevens) }}
+</div>
+<p class="note">History charts use FRED because it has the longest history (from 1962; the official Treasury file starts in 1990). FRED runs about one business day behind Treasury. Lines break where observations are more than 10 days apart (e.g. the 30-year was not published 2002–2006).</p>
+
+<h2>Sources &amp; data freshness</h2>
+{% set sc = ctx.data_quality.source_comparison %}
+<table style="width:auto;margin-bottom:8px">
+<tr><th>Source</th><th>Latest observation</th><th>Latest successful ingestion</th><th class="n">Current series</th><th>Failed</th></tr>
+{% for s in ctx.data_quality.sources %}<tr><td>{{ s.label }}</td><td>{{ s.latest_observation_date or "—" }}</td><td>{{ s.latest_successful_ingestion or "—" }}</td><td class="n">{{ s.series_current }}/{{ s.series_total }}</td><td>{{ s.failed_series | join(", ") or "none" }}</td></tr>{% endfor %}
+</table>
+<p class="note">Selection: {{ ctx.data_quality.source_selection_rule }}. Treasury vs FRED overlap: {{ sc.overlapping_observations }} observations, <strong>{{ sc.differing_observations }} differ</strong>{% if sc.max_abs_diff_bps %} (max {{ sc.max_abs_diff_bps }} bps){% endif %}. Observed by Treasury but not yet by FRED in the last {{ sc.treasury_only_window_days }} days: {{ sc.treasury_only_recent | length }} (FRED publication lag).</p>
+{% if sc.recent_differences %}<table style="width:auto"><tr><th>Benchmark</th><th>Date</th><th class="n">Treasury</th><th class="n">FRED</th><th class="n">Diff (bps)</th></tr>
+{% for x in sc.recent_differences[:10] %}<tr><td>{{ x.benchmark_id }}</td><td>{{ x.observation_date }}</td><td class="n">{{ x.us_treasury_pct }}</td><td class="n">{{ x.fred_pct }}</td><td class="n">{{ x.diff_bps }}</td></tr>{% endfor %}</table>{% endif %}
+<table>
+<tr><th>Series</th><th>Source</th><th>Category</th><th class="n">Latest value</th><th>Latest obs.</th><th>Freshness</th><th>First obs.</th><th class="n">Observed</th><th>Last run</th></tr>
+{% for s in ctx.data_quality.series %}
+<tr><td>{{ s.series_id }}</td><td>{{ "Treasury" if s.source == "US_TREASURY" else s.source }}</td><td>{{ s.category }}</td>
+<td class="n">{{ fmt(snap.series[s.series_id].value) }}</td><td>{{ s.latest_observation_date or "—" }}</td>
+<td>{{ badge(s.freshness.status) }} <span class="note">{{ s.freshness.detail }}</span></td>
+<td>{{ s.first_observation_date or "—" }}</td><td class="n">{{ s.observed_count }}</td>
+<td>{% if s.last_run %}{{ badge("current" if s.last_run.status == "success" else s.last_run.status) }} <span class="note">{{ s.last_run.finished_at }}</span>{% else %}—{% endif %}</td></tr>
+{% endfor %}
+</table>
+{% endblock %}

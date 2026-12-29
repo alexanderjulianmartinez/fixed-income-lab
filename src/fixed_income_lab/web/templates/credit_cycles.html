@@ -1,0 +1,43 @@
+{% extends "base.html" %}{% from "_macros.html" import plot %}
+{% block title %}Credit cycles · Fixed Income Lab{% endblock %}
+{% macro epi(ep) -%}{% if ep.unit == "percent" %}{{ "%.2f"|format(ep.start|float) }}%{% else %}{{ "%.0f"|format(ep.start|float) }}{% endif %}{%- endmacro %}
+{% macro v(x, unit) -%}{% if unit == "percent" %}{{ "%.2f"|format(x|float) }}%{% else %}{{ "{:,.0f}".format(x|float) }}{% endif %}{%- endmacro %}
+{% macro d(x, unit) -%}{% if unit == "percent" %}{{ "%+.0f"|format((x * 100)|float) }} bps{% else %}{{ "%+.0f"|format(x|float) }} bps{% endif %}{%- endmacro %}
+{% block content %}
+<p class="small"><a href="/credit">← Credit</a></p>
+<h1>Historical credit cycles</h1>
+<p class="sub">Descriptive research windows (configured in <code>[credit] periods</code>), not regime classifications. Each value is read from stored observations inside the window; anything a series does not cover is withheld, never estimated. ICE BofA spreads exist only from 2023-12, so earlier windows rely on Moody's yields and yield spreads (nominal, 20+-year bonds, not option-adjusted). Fund results are observed total returns (or labelled price returns), never yield changes.</p>
+
+<form class="entry" method="get" action="/credit/cycles" style="grid-template-columns:repeat(4, 1fr)">
+  <label>Research window <select name="period">{% for p in periods %}<option value="{{ p.key }}" {{ "selected" if period and period.key == p.key }}>{{ p.name }} ({{ p.start }} – {{ p.end or "latest" }})</option>{% endfor %}</select></label>
+  <label>Or custom start <input type="date" name="start" value="{{ start }}"></label>
+  <label>Custom end (optional) <input type="date" name="end" value="{{ end }}"></label>
+  <label>&nbsp;<button>Show</button></label>
+</form>
+
+{% if res %}
+<h2>{{ res.period.name }}: {{ res.period.start }} to {{ res.period.end or "latest" }}</h2>
+{{ plot("cyc", fig) }}
+{% for title, rows in (("Credit spreads", res.spreads), ("Corporate yields", res.yields), ("Treasury yields (official par)", res.treasury)) %}
+<h3>{{ title }}</h3>
+<table><thead><tr><th>Series</th><th class="num">Start</th><th class="num">Peak</th><th class="num">Trough</th><th class="num">End</th><th class="num">Widening (peak − start)</th><th class="num">Compression (peak − end)</th><th class="num">Net change</th></tr></thead><tbody>
+{% for key, ep, why in rows %}<tr>{% if ep %}
+<td>{{ ep.label }}<br><span class="note">{{ key }}</span></td>
+<td class="num">{{ v(ep.start, ep.unit) }}<br><span class="note">{{ ep.start_date }}</span></td>
+<td class="num">{{ v(ep.peak, ep.unit) }}<br><span class="note">{{ ep.peak_date }}</span></td>
+<td class="num">{{ v(ep.trough, ep.unit) }}<br><span class="note">{{ ep.trough_date }}</span></td>
+<td class="num">{{ v(ep.end, ep.unit) }}<br><span class="note">{{ ep.end_date }}</span></td>
+<td class="num">{{ d(ep.widening, ep.unit) }}</td><td class="num">{{ d(ep.compression, ep.unit) }}</td><td class="num">{{ d(ep.net, ep.unit) }}</td>
+{% else %}<td>{{ key }}</td><td colspan="7" class="note">withheld: {{ why }}</td>{% endif %}</tr>{% endfor %}
+</tbody></table>{% endfor %}
+<p class="note">Spreads in bps; yields in %, with changes in bps. Peak and trough are the highest and lowest observations inside the window.</p>
+
+<h3>Fund performance over the window (observed)</h3>
+<table><thead><tr><th>Fund</th><th class="num">Total return</th><th class="num">Annualized</th><th class="num">Volatility</th><th class="num">Max drawdown</th><th>Peak → trough</th><th>Series</th></tr></thead><tbody>
+{% for t, st, why in res.funds %}<tr><td><a href="/funds/{{ t }}">{{ t }}</a></td>
+{% if st %}<td class="num">{{ pct(st.total_pct, 2) }}</td><td class="num">{{ pct(st.annualized_pct, 2) }}</td><td class="num">{{ pct(st.volatility_pct, 2) }}</td><td class="num">{{ pct(st.drawdown.depth_pct, 2) if st.drawdown else "—" }}</td><td class="small">{% if st.drawdown and st.drawdown.depth_pct < 0 %}{{ st.drawdown.peak_date }} → {{ st.drawdown.trough_date }}{% endif %}</td><td class="small">{{ why }} ({{ st.start }} – {{ st.end }})</td>
+{% else %}<td colspan="6" class="note">withheld: {{ why }}</td>{% endif %}</tr>{% endfor %}
+</tbody></table>
+<p class="note">Fund returns use each fund's stored series: month-end series do not capture intra-month moves, and price-only series exclude distributions.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}{% from "_macros.html" import plot, badge %}
+{% block title %}Credit · Fixed Income Lab{% endblock %}
+{% macro val(st) -%}{% if st.latest %}{% if st.unit == "bps" %}{{ "{:,.0f}".format(st.latest[1]|float) }} bps{% elif st.unit == "percent" %}{{ "%.2f"|format(st.latest[1]|float) }}%{% else %}{{ "{:,.2f}".format(st.latest[1]|float) }}{% endif %}{% else %}—{% endif %}{%- endmacro %}
+{% macro chg(st, c) -%}{% if c %}{% if st.unit == "percent" %}{{ "%+.0f"|format((c.change * 100)|float) }}{% elif st.unit == "bps" %}{{ "%+.0f"|format(c.change|float) }}{% else %}{{ "%+.2f"|format(c.change|float) }}{% endif %}{% else %}—{% endif %}{%- endmacro %}
+{% block content %}
+<h1>Credit market intelligence</h1>
+<p class="sub">Corporate credit spreads and yields from FRED: ICE BofA option-adjusted spreads and effective yields (the latest ~3 years only), and Moody's seasoned Aaa/Baa yields (daily from 1983/1986). <strong>OAS, nominal yield spreads, effective yields and total-return indexes are different metrics</strong> and are never substituted. Research only: wide spreads are not buying signals, narrow spreads are not selling signals. Data licensed for internal use. <a href="/credit/cycles">Historical credit cycles →</a> · <a href="/credit/tools">Credit premium calculator and scenarios →</a></p>
+
+{% for title, rows in groups %}{% if rows %}
+<h2>{{ title }}</h2>
+<table><thead><tr><th>Series</th><th class="num">Latest</th><th>Date</th>{% for l in lags %}<th class="num">Δ{{ l }} obs</th>{% endfor %}<th class="num">Percentile</th><th class="num">z-score</th><th class="num">Mean / median</th><th>Range in sample</th><th>Sample</th><th>Data</th></tr></thead><tbody>
+{% for st in rows %}<tr>
+<td><strong>{{ st.label }}</strong><br><span class="note">{{ st.key }} · {{ st.provider }}{% if st.spec %} · <a href="{{ st.spec.source_url }}" rel="noreferrer">FRED</a>{% endif %}</span></td>
+<td class="num">{{ val(st) }}</td><td class="small">{{ st.latest[0] if st.latest else "" }}</td>
+{% for l in lags %}<td class="num">{{ chg(st, st.changes[l]) }}</td>{% endfor %}
+{% if st.stats %}<td class="num">{{ "%.0f"|format(st.stats.percentile|float) }}</td><td class="num">{{ "%+.2f"|format(st.stats.zscore|float) if st.stats.zscore is not none else "—" }}</td>
+<td class="num">{{ "%.1f"|format(st.stats.mean|float) }} / {{ "%.1f"|format(st.stats.median|float) }}</td>
+<td class="small">{{ st.stats.minimum }} ({{ st.stats.minimum_date }}) – {{ st.stats.maximum }} ({{ st.stats.maximum_date }})</td>
+<td class="small">{{ st.stats.start }} → {{ st.stats.end }}, {{ "{:,}".format(st.stats.count) }} obs{% if st.stats.short_sample %}<br><span class="note">short sample, not a full credit cycle</span>{% endif %}</td>
+{% else %}<td colspan="5" class="note">{% if st.last_error %}last fetch failed: {{ st.last_error }}{% else %}no observations{% endif %}</td>{% endif %}
+<td class="small">{{ badge(st.freshness.status) }}{% if st.revisions %} <span class="note">{{ st.revisions }} revisions</span>{% endif %}</td>
+</tr>{% endfor %}
+</tbody></table>
+{% endif %}{% endfor %}
+<p class="note">Units: OAS and yield spreads in bps (FRED publishes percent; stored × 100); yields in %, changes in bps; total-return indexes in index points. Changes are over 1/5/21/63 observations. Percentile = share of the stored sample at or below the latest value; z-score against the sample mean and standard deviation. Differentials use dates on which both series are observed.</p>
+
+{{ plot("ice", ice_fig) }}
+{{ plot("long", long_fig) }}
+{{ plot("pct", pct_fig) }}
+<p class="note">Moody's averages are yields on seasoned bonds with 20+ years to maturity. Baa − 10Y and Aaa − 10Y are FRED's nominal differences against the 10-year Treasury (maturities do not match). As-of percentiles use only observations up to each date (no look-ahead); the HY line starts after 126 observations because only ~3 years exist.</p>
+
+<h2>Credit versus Treasury funds</h2>
+<p class="note">Pairs are not matched: durations, holdings and yield conventions differ. A difference between published SEC yields is not an option-adjusted spread; the issuer-published fund OAS is shown where available. Returns are over the pair's common period.</p>
+{% for p in pairs %}
+<h3>{{ p.treasury.ticker }} vs {{ p.credit.ticker }}</h3>
+<table><thead><tr><th>Fund</th><th class="num">Published yield</th><th class="num">Issuer OAS</th><th class="num">Duration</th><th class="num">Below IG / NR</th><th class="num">Total return</th><th class="num">Annualized</th><th class="num">Volatility</th><th class="num">Max drawdown</th><th class="num">+100 bp rates</th><th class="num">+100 bp spreads</th><th>Tax</th></tr></thead><tbody>
+{% for v in (p.treasury, p.credit) %}{% set st = p.comparison.stats.get(v.ticker) %}{% set r = p.rate_effects.get(v.ticker) %}{% set sp = p.spread_effects.get(v.ticker) %}
+<tr><td><a href="/funds/{{ v.ticker }}">{{ v.ticker }}</a><br><span class="note">{{ v.fund.category_label }}{% if v.series %} · {{ v.series.kind_label }}{% endif %}</span></td>
+<td class="num">{% if v.yield_obs %}{{ v.yield_obs.value }}%<br><span class="note">{{ v.yield_obs.spec.label }}, {{ v.yield_obs.as_of }}</span>{% else %}—{% endif %}</td>
+<td class="num">{{ v.obs.oas_bps.value ~ " bps" if v.obs.oas_bps else "—" }}</td>
+<td class="num">{{ v.duration.value ~ " y" if v.duration else "—" }}</td>
+<td class="num">{{ pct(v.below_ig_pct, 1) if v.below_ig_pct is not none else "—" }}</td>
+{% if st %}<td class="num">{{ pct(st.total_pct, 2) }}</td><td class="num">{{ pct(st.annualized_pct, 2) }}</td><td class="num">{{ pct(st.volatility_pct, 2) }}</td><td class="num">{{ pct(st.drawdown.depth_pct, 2) if st.drawdown else "—" }}</td>{% else %}<td colspan="4" class="note">no common history</td>{% endif %}
+<td class="num">{{ pct(r.rate_effect_pct, 2, True) if r and r.rate_effect_pct is not none else "—" }}</td>
+<td class="num">{% if sp and sp.spread_effect_pct is not none %}{{ pct(sp.spread_effect_pct, 2, True) }}{% if sp.spread_duration %}<br><span class="note">approx.</span>{% endif %}{% else %}—{% endif %}</td>
+<td class="small">{{ v.tax.status }}{% if v.after_tax_estimate is not none %}: {{ pct(v.after_tax_estimate, 2) }}{% elif v.after_tax_low is not none %}: {{ pct(v.after_tax_low, 2) }}–{{ pct(v.after_tax_high, 2) }}{% endif %}</td></tr>
+{% endfor %}</tbody></table>
+{% if p.comparison.aligned %}<p class="note">Common period {{ p.comparison.aligned.start }} to {{ p.comparison.aligned.end }} ({{ p.comparison.aligned.frequency }}).</p>{% endif %}
+<ul class="compact small">{% for n in p.notes %}<li>{{ n }}</li>{% endfor %}</ul>
+{% endfor %}
+
+{% if observations %}
+<h2>Research observations</h2>
+<p class="note">Research hypotheses requiring more evidence, not signals.</p>
+<ul class="compact">{% for o in observations %}<li><strong>{{ o.title }}.</strong> <span class="small">{{ o.detail }}</span><br><span class="note">Method: {{ o.methodology }}. Window: {{ o.window }}. Source: {{ o.provenance }}. Limits: {{ o.limitations }}</span></li>{% endfor %}</ul>
+{% endif %}
+<details><summary>Limitations and licensing</summary><ul class="compact small">{% for x in limitations %}<li>{{ x }}</li>{% endfor %}</ul></details>
+<p class="small">Export: <a href="/exports/credit_research.v1.json">credit_research.v1.json</a> (local, research only, not for redistribution).</p>
+{% endblock %}

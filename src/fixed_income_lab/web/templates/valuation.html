@@ -1,0 +1,76 @@
+{% extends "base.html" %}{% from "_macros.html" import plot %}
+{% block title %}Valuation · Fixed Income Lab{% endblock %}
+{% block content %}
+<h1>Bond valuation</h1>
+<p class="sub">Price and risk measures for a <strong>hypothetical</strong> conventional, noncallable, fixed-rate bond with regular coupons.
+This is not an observed security or a quote, and the scenarios are not forecasts. See <code>docs/study-guide.md</code> for the concepts.</p>
+
+<form class="entry" method="get" action="/valuation">
+  <label>Face value (USD) <input name="face" value="{{ form.face }}"></label>
+  <label>Coupon rate (% per year) <input name="coupon" value="{{ form.coupon }}"></label>
+  <label>Remaining maturity (years) <input name="maturity" value="{{ form.maturity }}"></label>
+  <label>Coupon frequency <select name="frequency">{% for f, l in [("1","Annual"),("2","Semiannual"),("4","Quarterly"),("12","Monthly")] %}<option value="{{ f }}" {{ "selected" if form.frequency == f }}>{{ l }}</option>{% endfor %}</select></label>
+  <label>Solve from <select name="mode"><option value="yield" {{ "selected" if form.mode == "yield" }}>Market yield</option><option value="price" {{ "selected" if form.mode == "price" }}>Observed clean price</option></select></label>
+  <label>Market yield (%) <input name="market_yield" value="{{ form.market_yield }}"></label>
+  <label>Clean price (USD, for the face above) <input name="price" value="{{ form.price }}" placeholder="e.g. 985.50"></label>
+  <label>&nbsp;<button>Value bond</button></label>
+</form>
+<p class="note">Reference yields (latest Treasury par yield benchmarks{% if as_of %}, {{ as_of }}{% endif %}) — sets the market yield and the matching maturity:
+{% for bid, b in refs %}<a href="/valuation?ref={{ bid }}&face={{ form.face }}&coupon={{ form.coupon }}&frequency={{ form.frequency }}">{{ b.spec.tenor_label }} {{ fmt(b.value) }}%</a>{{ " · " if not loop.last }}{% endfor %}.
+A benchmark par yield is a reference rate for a hypothetical bond, not the yield of a specific purchasable Treasury.</p>
+{% if ref_state %}<div class="alert warn">Using the {{ ref_state.spec.label }} ({{ ref_state.spec.series_id }}, {{ ref_state.observation_date }}) of {{ fmt(ref_state.value) }}% as the market yield for a hypothetical bond.</div>{% endif %}
+{% if error %}<div class="alert err">Cannot value this bond: {{ error }}</div>{% endif %}
+
+{% if val %}
+<div class="cards" style="margin-top:12px">
+  <div class="card"><div class="k">Theoretical clean price</div><div class="v">${{ fmt(val.clean_price) }}</div><div class="c">{{ fmt(val.clean_price_per_100, 4) }} per 100 · {{ val.premium_discount }}</div></div>
+  <div class="card"><div class="k">Dirty price / accrued</div><div class="v">${{ fmt(val.dirty_price) }}</div><div class="c">accrued ${{ fmt(val.accrued_interest) }}</div></div>
+  <div class="card"><div class="k">Annual coupon income</div><div class="v">${{ fmt(val.bond.annual_coupon) }}</div><div class="c">{{ val.bond.frequency }} × ${{ fmt(val.bond.coupon_per_period) }} (contractual)</div></div>
+  <div class="card"><div class="k">Current yield</div><div class="v">{{ fmt(val.current_yield, 3) }}%</div><div class="c">annual coupon ÷ clean price</div></div>
+  <div class="card"><div class="k">Yield to maturity</div><div class="v">{{ fmt(val.ytm, 4) }}%</div><div class="c">compounded {{ val.bond.frequency }}×/yr</div></div>
+  <div class="card"><div class="k">Macaulay / modified duration</div><div class="v">{{ fmt(val.macaulay_duration, 3) }}</div><div class="c">modified {{ fmt(val.modified_duration, 3) }} years</div></div>
+  <div class="card"><div class="k">DV01</div><div class="v">${{ fmt(val.dv01, 4) }}</div><div class="c">per 1 bp (full repricing); duration approx ${{ fmt(val.dv01_duration, 4) }}</div></div>
+  <div class="card"><div class="k">Convexity</div><div class="v">{{ fmt(val.convexity, 2) }}</div><div class="c">years²</div></div>
+</div>
+
+<h2>Interest rate scenarios (instantaneous parallel shift, full repricing)</h2>
+<div class="grid2">
+<div>
+<table>
+<tr><th class="n">Shift</th><th class="n">Yield</th><th class="n">Clean price</th><th class="n">Mark-to-market change</th><th class="n">% of base clean price</th><th class="n">Duration-only est.</th><th class="n">Duration + convexity est.</th></tr>
+{% for s in scen %}
+<tr{% if s.shift_bps == 0 %} style="font-weight:600"{% endif %}><td class="n">{{ "%+d" % s.shift_bps }} bps</td><td class="n">{{ fmt(s.ytm, 3) }}%</td>
+<td class="n">{% if s.clean_price is not none %}${{ fmt(s.clean_price) }}{% else %}<span class="note">{{ s.note }}</span>{% endif %}</td>
+<td class="n">{{ usd(s.price_change, True) }}</td>
+<td class="n">{% if s.pct_change is not none %}{{ "+" if s.pct_change > 0 }}{{ fmt(s.pct_change, 2) }}%{% else %}—{% endif %}</td>
+<td class="n">{{ usd(s.duration_estimate, True) }}</td>
+<td class="n">{{ usd(s.duration_convexity_estimate, True) }}</td></tr>
+{% endfor %}
+</table>
+<p class="note"><strong>Mark-to-market vs contractual.</strong> Scenario changes are unrealized price changes if the bond were sold immediately after the yield shift.
+They do not change the contractual cash flows: {{ val.cash_flows | length }} payments totalling ${{ fmt(val.total_coupons) }} in coupons plus ${{ fmt(val.total_principal) }} principal at maturity, regardless of the scenario (absent default).
+Held to maturity, the price converges to face; a different reinvestment rate changes the realized return, not these cash flows.
+Hypothetical what-if shifts, not market forecasts.</p>
+</div>
+{{ plot("pricechart", chart) }}
+</div>
+
+<h2>Cash flow schedule</h2>
+<table>
+<tr><th class="n">#</th><th class="n">Period (p<sub>k</sub>)</th><th class="n">Time (years)</th><th class="n">Coupon</th><th class="n">Principal</th><th class="n">Total</th><th class="n">Discount factor</th><th class="n">Present value</th></tr>
+{% for cf in val.cash_flows %}
+<tr><td class="n">{{ cf.number }}</td><td class="n">{{ fmt(cf.period, 4) }}</td><td class="n">{{ fmt(cf.time_years, 4) }}</td><td class="n">${{ fmt(cf.coupon) }}</td><td class="n">{{ "$" ~ fmt(cf.principal) if cf.principal else "—" }}</td>
+<td class="n">${{ fmt(cf.total) }}</td><td class="n">{{ fmt(cf.discount_factor, 6) }}</td><td class="n">${{ fmt(cf.present_value) }}</td></tr>
+{% endfor %}
+<tr><td colspan="5"></td><td class="n"><strong>${{ fmt(val.total_coupons + val.total_principal) }}</strong></td><td></td><td class="n"><strong>${{ fmt(val.dirty_price) }}</strong> (dirty)</td></tr>
+</table>
+{% endif %}
+
+<h2>Supported conventions</h2>
+<ul class="compact small">
+<li>Conventional, noncallable, fixed-rate bullet bonds; coupon frequency 1, 2, 4 or 12 per year; yields compounded at the coupon frequency (semiannual = bond-equivalent).</li>
+<li>Remaining maturity in years; a fractional first period is allowed ("street" convention measured in period fractions, not day counts). Accrued interest is linear in the period fraction; clean = dirty − accrued.</li>
+<li>Yield from price: Newton-Raphson with bisection fallback, price tolerance 1e-12 × face. DV01 by central-difference full repricing. Decimal arithmetic throughout.</li>
+<li>Not supported: settlement dates and day-count calendars, ex-coupon periods, odd last coupons, callables, floaters, inflation-indexed cash flows, credit risk. Not institutional-grade.</li>
+</ul>
+{% endblock %}

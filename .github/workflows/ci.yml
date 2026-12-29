@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - name: Install (locked)
+        run: uv sync --frozen
+      - name: Lint
+        run: uv run --frozen ruff check src tests scripts
+      - name: Tests (deterministic fixtures only; no network)
+        run: uv run --frozen pytest -q
+      - name: Committed export schemas match the models
+        run: |
+          uv run --frozen python scripts/write_schema.py
+          git diff --exit-code schemas/
+      - name: Smoke test (demo database, CLI and study guide)
+        run: |
+          uv run --frozen fixed-income-lab demo --path data/ci-demo.sqlite --end 2026-12-15
+          FIL_DB_PATH=data/ci-demo.sqlite uv run --frozen fixed-income-lab study --omit-licensed --out data/ci-study.md
+          FIL_DB_PATH=data/ci-demo.sqlite uv run --frozen fixed-income-lab credit premium --spread 371 --pd 2 --recovery 40
+          uv run --frozen fixed-income-lab --help > /dev/null

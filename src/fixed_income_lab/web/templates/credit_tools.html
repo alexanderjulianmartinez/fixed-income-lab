@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Credit premium and scenarios · Fixed Income Lab{% endblock %}
+{% block content %}
+<p class="small"><a href="/credit">← Credit</a></p>
+<h1>Credit premium calculator and scenario workspace</h1>
+<p class="sub"><strong>Hypothetical.</strong> Default probabilities and recovery rates are your assumptions: no rating is given a fixed default probability, and none is inferred from an observed spread. Scenarios are illustrations, not forecasts.</p>
+{% if error %}<div class="alert err">{{ error }}</div>{% endif %}
+
+<h2>Credit premium and expected loss</h2>
+<form class="entry" method="get" action="/credit/tools" style="grid-template-columns:repeat(5, 1fr)">
+  <label>Credit spread (bps) <input name="spread" value="{{ form.spread }}"></label>
+  <label>Annual default probability (%) <input name="pd" value="{{ form.pd }}"></label>
+  <label>Recovery rate (%) <input name="recovery" value="{{ form.recovery }}"></label>
+  <label>Hypothetical amount (USD) <input name="amount" value="{{ form.amount }}"></label>
+  <label>&nbsp;<button>Calculate</button></label>
+  <input type="hidden" name="scenario" value="{{ key }}">
+</form>
+{% if prem %}
+<div class="cards">
+  <div class="card"><div class="note">Spread</div><div class="big">{{ "%.0f"|format(prem.inputs.spread_bps|float) }} bps</div><div class="note">{{ prem.inputs.spread_source }} · {{ usd(prem.spread_usd) }}/yr</div></div>
+  <div class="card"><div class="note">Modeled expected credit loss</div><div class="big">{{ "%.1f"|format(prem.expected_loss_bps|float) }} bps</div><div class="note">{{ prem.inputs.default_probability_pct }}% × (1 − {{ prem.inputs.recovery_pct }}%) · {{ usd(prem.expected_loss_usd) }}/yr</div></div>
+  <div class="card"><div class="note">Residual spread</div><div class="big">{{ "%.1f"|format(prem.residual_bps|float) }} bps</div><div class="note">spread − expected loss · {{ usd(prem.residual_usd, True) }}/yr</div></div>
+  <div class="card"><div class="note">Breakeven default probability</div><div class="big">{{ "%.2f"|format(prem.breakeven_pd_pct|float) ~ "%" if prem.breakeven_pd_pct is not none else "—" }}</div><div class="note">spread ÷ (1 − recovery): where modeled loss uses up the whole spread</div></div>
+</div>
+<p class="note">Loss given default = 1 − recovery = {{ prem.lgd_pct }}%. {{ not_profit }}</p>
+<h3>Residual spread (bps) by default probability and recovery rate</h3>
+<table><thead><tr><th>Default probability ↓ / recovery →</th>{% for r in recoveries %}<th class="num">{{ r }}%</th>{% endfor %}</tr></thead><tbody>
+{% for pdv, row in grid %}<tr><td>{{ pdv }}%</td>{% for x in row %}<td class="num" style="{{ 'color:#b23b3b' if x < 0 }}">{{ "%.0f"|format(x|float) }}</td>{% endfor %}</tr>{% endfor %}
+</tbody></table>
+<p class="note">Negative values mean modeled expected losses exceed the spread under those assumptions. Annual default rates vary widely across cycles and are concentrated in recessions; a single average understates tail losses.</p>
+{% endif %}
+
+<h2>Combined rate and spread scenarios</h2>
+<form class="entry" method="get" action="/credit/tools" style="grid-template-columns:repeat(5, 1fr)">
+  <label>Preset <select name="scenario">{% for p in presets %}<option value="{{ p.key }}" {{ "selected" if key == p.key }}>{{ p.name }}</option>{% endfor %}<option value="custom" {{ "selected" if key == "custom" }}>Custom (use the fields)</option></select></label>
+  <label>Government yield change (bps) <input name="gov" value="{{ sc.government_bps }}"></label>
+  <label>IG spread change (bps) <input name="ig" value="{{ sc.ig_spread_bps }}"></label>
+  <label>HY spread change (bps) <input name="hy" value="{{ sc.hy_spread_bps }}"></label>
+  <label>&nbsp;<button>Apply</button></label>
+  {% for k in ("spread", "pd", "recovery", "amount") %}<input type="hidden" name="{{ k }}" value="{{ form[k] }}">{% endfor %}
+</form>
+<p class="small"><strong>{{ sc.name }}:</strong> government yields {{ "%+d"|format(sc.government_bps|int) }} bps, IG spreads {{ "%+d"|format(sc.ig_spread_bps|int) }} bps, HY spreads {{ "%+d"|format(sc.hy_spread_bps|int) }} bps.</p>
+<table><thead><tr><th>Fund</th><th class="num">Rate duration</th><th class="num">Rate effect</th><th>Spread exposure</th><th class="num">Spread effect</th><th class="num">Estimated price change</th><th>Notes</th></tr></thead><tbody>
+{% for e in effects %}<tr><td><a href="/funds/{{ e.ticker }}">{{ e.ticker }}</a></td>
+<td class="num">{{ e.rate_duration ~ " y" if e.rate_duration is not none else "—" }}<br><span class="note">{{ e.rate_duration_label|lower }}</span></td>
+<td class="num">{{ pct(e.rate_effect_pct, 2, True) if e.rate_effect_pct is not none else "—" }}</td>
+<td class="small">{{ e.spread_basis }}</td>
+<td class="num">{{ pct(e.spread_effect_pct, 2, True) if e.spread_effect_pct is not none else "—" }}</td>
+<td class="num"><strong>{{ pct(e.total_pct, 2, True) if e.total_pct is not none else "—" }}</strong></td>
+<td class="note">{{ e.notes|join(" ") }}</td></tr>{% endfor %}
+</tbody></table>
+<p class="note">Estimated price change ≈ −rate duration × Δ government yield − spread duration × Δ spread, with changes in decimal form. {{ limits }}</p>
+
+<h3>All presets</h3>
+<table><thead><tr><th>Scenario</th><th class="num">Gov / IG / HY (bps)</th>{% for e in all_presets[0][1] %}<th class="num">{{ e.ticker }}</th>{% endfor %}</tr></thead><tbody>
+{% for p, effs in all_presets %}<tr><td>{{ p.name }}</td><td class="num">{{ "%+d"|format(p.government_bps|int) }} / {{ "%+d"|format(p.ig_spread_bps|int) }} / {{ "%+d"|format(p.hy_spread_bps|int) }}</td>{% for e in effs %}<td class="num">{{ pct(e.total_pct, 2, True) if e.total_pct is not none else "—" }}</td>{% endfor %}</tr>{% endfor %}
+</tbody></table>
+<p class="note">"—" means not estimated (for example, aggregate funds: mixed holdings and no published spread duration).</p>
+{% endblock %}

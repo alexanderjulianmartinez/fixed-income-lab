@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Fixed Income Lab{% endblock %}</title>
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/plotly.min.js"></script>
+</head>
+<body>
+<header>
+  <span class="brand">Fixed Income Lab</span>
+  <nav>
+    <a href="/" class="{{ 'active' if page == 'overview' }}">Overview</a>
+    <a href="/cash" class="{{ 'active' if page == 'cash' }}">Cash Desk</a>
+    <a href="/ladders" class="{{ 'active' if page == 'ladders' }}">Capital Maturity</a>
+    <a href="/funds" class="{{ 'active' if page == 'funds' }}">Funds</a>
+    <a href="/credit" class="{{ 'active' if page == 'credit' }}">Credit</a>
+    <a href="/valuation" class="{{ 'active' if page == 'valuation' }}">Valuation</a>
+    <a href="/research" class="{{ 'active' if page == 'research' }}">Research</a>
+  </nav>
+  <span class="meta">Treasury, Cash, Fund &amp; Credit Research · v{{ version }} · local research, no transactions</span>
+</header>
+{% if demo_mode is defined and demo_mode() %}<div class="demo-banner"><strong>Synthetic demonstration data.</strong> Every market, fund, credit and cash figure on this page is invented by <code>fixed-income-lab demo</code>. Not market observations, not issuer data, not a forecast.</div>{% endif %}
+<main>{% block content %}{% endblock %}</main>
+</body>
+</html>

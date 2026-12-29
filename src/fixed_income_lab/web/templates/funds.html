@@ -1,0 +1,48 @@
+{% extends "base.html" %}{% from "_macros.html" import badge %}
+{% block title %}Funds · Fixed Income Lab{% endblock %}
+{% block content %}
+<h1>Fixed-income fund research</h1>
+<p class="sub">A configurable <strong>research watchlist</strong> ({{ universe_path }}), not a portfolio or a purchase list. Published yields keep their own conventions (30-day SEC yield for ETFs, 7-day SEC yield for money funds); they are not total returns and are never ranked. After-tax figures use the <strong>{{ desk.profile.status }}</strong> tax profile and only verified fund tax disclosures; a range means the disclosure is missing. <a href="/funds/compare">Comparison and scenario workspace →</a></p>
+
+<form class="entry" method="get" action="/funds" style="grid-template-columns:repeat(4, 1fr)">
+  <label>Category <select name="category"><option value="">All categories</option>{% for k, lab in FUND_CATEGORIES.items() %}<option value="{{ k }}" {{ "selected" if category == k }}>{{ lab }}</option>{% endfor %}</select></label>
+  <label>Search <input name="q" value="{{ q }}" placeholder="ticker, name or issuer"></label>
+  <label>Data <select name="incomplete"><option value="">All funds</option><option value="1" {{ "selected" if incomplete == "1" }}>Only funds with missing data</option></select></label>
+  <label>&nbsp;<button>Filter</button></label>
+</form>
+
+<table>
+<thead><tr><th>Fund</th><th>Category</th><th class="num">Standardized yield</th><th>Convention · as of</th><th class="num">Comparable annual</th><th class="num">After-tax yield</th><th class="num">Duration</th><th class="num">Expense</th><th class="num">Below IG / NR</th><th class="num">1y return</th><th class="num">3y ann.</th><th class="num">3y max DD</th><th>Data quality</th></tr></thead>
+<tbody>
+{% for v in views %}
+<tr>
+  <td class="prod" style="min-width:210px"><a href="/funds/{{ v.ticker }}"><strong>{{ v.ticker }}</strong></a> <span class="small">{{ v.name }}</span><br><span class="note">{{ v.fund.issuer }} · {{ v.fund.adapter }} source</span></td>
+  <td class="small">{{ v.fund.category_label }}</td>
+  {% if v.yield_obs %}
+  <td class="num">{{ v.yield_obs.value }}%</td>
+  <td class="small">{{ v.yield_obs.spec.label }} · {{ v.yield_obs.as_of }}<br><span class="note">{{ v.yield_obs.verification }}</span></td>
+  <td class="num">{% if v.yield_normalized and v.yield_normalized.usable %}{{ pct(v.yield_normalized.value, 3) }}<br><span class="note">{{ v.yield_normalized.comparability }}</span>{% else %}—{% endif %}</td>
+  {% else %}<td class="num">—</td><td class="note">no observation</td><td class="num">—</td>{% endif %}
+  <td class="num">{% if v.tax.status == "estimated" and v.after_tax_estimate is not none %}{{ pct(v.after_tax_estimate, 2) }}{% elif v.tax.status == "range" and v.after_tax_low is not none %}{{ pct(v.after_tax_low, 2) }}–{{ pct(v.after_tax_high, 2) }}<br><span class="note">range: tax disclosure missing</span>{% elif v.tax.status == "not_modeled" %}<span class="note">not modeled</span>{% else %}—{% endif %}</td>
+  <td class="num">{% if v.duration %}{{ "%.2f"|format(v.duration.value|float) }} y<br><span class="note">{{ v.duration.spec.label|lower }}</span>{% elif "weighted_avg_maturity_days" in v.obs %}WAM {{ v.obs.weighted_avg_maturity_days.value }} d{% else %}—{% endif %}</td>
+  <td class="num">{{ v.expense.value ~ "%" if v.expense else "—" }}</td>
+  <td class="num">{{ pct(v.below_ig_pct, 1) if v.below_ig_pct is not none else "—" }}</td>
+  {% set r1 = v.trailing|selectattr("key", "equalto", "1y")|first %}{% set r3 = v.trailing|selectattr("key", "equalto", "3y")|first %}
+  <td class="num">{{ pct(r1.total_pct, 2) if r1 and r1.total_pct is not none else "—" }}{% if v.series and v.series.kind == "price_return" %}<br><span class="note">price only</span>{% endif %}</td>
+  <td class="num">{{ pct(r3.annualized_pct, 2) if r3 and r3.annualized_pct is not none else "—" }}</td>
+  <td class="num">{{ pct(v.drawdown_3y.depth_pct, 1) if v.drawdown_3y else "—" }}</td>
+  <td class="small">{% if v.quality.characteristics %}{{ badge(v.quality.characteristics.status) }}{% endif %} {% if v.quality.missing %}<span class="note">missing: {{ v.quality.missing|join(", ") }}</span>{% else %}<span class="note">complete</span>{% endif %}</td>
+</tr>
+{% endfor %}
+</tbody></table>
+<p class="note">Comparable annual = the published yield converted to an effective annual basis only where the convention allows (labelled annualized_estimate). Distribution yields and portfolio YTM (gross of expenses) are shown on fund pages but never converted. Returns are observed issuer total returns (month-end) unless marked price only. Duration is the fund's published figure with its published type; scenarios are on fund pages and in the workspace.</p>
+
+{% if observations %}
+<h2>Research observations</h2>
+<p class="note">Descriptive, with configurable thresholds; not buy or sell signals.</p>
+<ul class="compact">{% for o in observations %}<li><strong>{{ o.title }}.</strong> <span class="small">{{ o.detail }}</span></li>{% endfor %}</ul>
+{% endif %}
+
+<details><summary>Limitations</summary><ul class="compact small">{% for x in limitations %}<li>{{ x }}</li>{% endfor %}</ul></details>
+<p class="small">Export: <a href="/exports/fund_research.v1.json">fund_research.v1.json</a> (research only; never acquisition-eligible).</p>
+{% endblock %}

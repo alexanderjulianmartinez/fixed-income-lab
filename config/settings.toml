@@ -1,0 +1,192 @@
+# Fixed Income Lab settings: generic committed defaults. Paths are relative to the repository root.
+# Put personal values in config/settings.local.toml (gitignored); its tables are merged key by key over this file.
+# See config/settings.local.example.toml.
+
+[storage]
+database_path = "data/fixed_income_lab.sqlite"
+reports_dir = "reports"
+exports_dir = "exports"
+
+[ingestion]
+# ISO date or "" for all available history per series.
+backfill_start = ""
+# Incremental refresh re-requests this many calendar days before the latest stored
+# observation so late publications and source revisions are picked up.
+refresh_lookback_days = 14
+# Pause between source requests.
+request_pause_seconds = 1.0
+timeout_seconds = 60
+
+[freshness]
+# A market series is stale when more than this many US business days have fully elapsed
+# after its latest observation (today excluded). FRED normally lags Treasury by ~1 business day.
+market_stale_after_business_days = 2
+# Manually entered cash rates are stale after this many calendar days.
+cash_stale_after_days = 14
+timezone = "America/New_York"
+
+[thresholds]
+# Descriptive research-observation thresholds (not trading signals).
+treasury_after_tax_advantage_bps = "25"
+curve_spread_change_5obs_bps = "25"
+real_10y_change_1m_bps = "25"
+
+[cash_desk]
+# Hypothetical what-if capital for income comparisons (never a recorded balance).
+default_capital_usd = "10000"
+# Treasury benchmark ids shown on the Cash Desk next to cash products (preferred source per benchmark).
+benchmark_series = ["us_treasury_1m", "us_treasury_2m", "us_treasury_3m", "us_treasury_4m", "us_treasury_6m", "us_treasury_1y"]
+# Benchmark used for the "Treasury after-tax advantage" research observation.
+primary_benchmark_series = "us_treasury_3m"
+
+[capital_maturity]
+# Hypothetical capital maturity research (Treasury bill ladders vs cash) included in the daily report and
+# exports/capital_alternatives.v1.json. Capital comes from [cash_desk] default_capital_usd. All amounts below
+# are illustrative research defaults, not allocations or recommendations.
+enabled = true
+horizon_months = 12
+cash_allocation_usd = "2500"
+ladder_terms = ["1m", "2m", "3m", "4m", "6m", "12m"]
+single_term = "3m"
+custom_allocation_usd = { "3m" = "2500", "6m" = "2500", "12m" = "2500" }
+rolling = true
+# gross_reinvested | after_tax_reinvested | interest_distributed
+reinvestment = "gross_reinvested"
+# Move the cash APY with the Treasury scenario shift from the effective date (100% pass-through assumption).
+cash_follows_scenario = true
+checkpoint_months = [1, 3, 6, 12]
+# Used only when no APY-quoted cash product is recorded. "" = none.
+fallback_cash_apy = ""
+
+[funds]
+# v0.4 fixed-income fund research desk. The universe (a research watchlist, not a portfolio) is in universe_path.
+enabled = true
+universe_path = "config/funds.toml"
+# Fund data are recorded by hand (`funds observe`, or the fund page form) or imported from CSV files
+# (`funds import-prices`, `funds import-distributions`). This distribution has no automated fund-issuer source.
+# Fund characteristics (yields, duration, expense ratio) are stale after this many calendar days;
+# daily NAV / return-index data after this many US business days.
+characteristics_stale_after_days = 7
+price_stale_after_business_days = 3
+# Descriptive research-observation thresholds (not trading signals).
+yield_change_bps = "25"
+duration_change_years = "0.5"
+drawdown_alert_pct = "5"
+# Published SEC-yield differences reported in the daily report (NOT option-adjusted spreads).
+yield_pairs = [["LQD", "IEF"], ["HYG", "SHY"], ["JNK", "SHY"]]
+scenario_shifts_bps = [-200, -100, -50, 50, 100, 200]
+
+[web]
+host = "127.0.0.1"
+port = 8780
+
+[schedule]
+# Optional. `schedule install` registers a macOS launchd job; on other systems use cron (see README).
+label = "local.fixed-income-lab.daily"
+# launchd uses the machine's local clock; `schedule install` refuses if the system
+# timezone differs from this one unless --force is given.
+hour = 19
+minute = 0
+timezone = "America/New_York"
+
+[credit]
+# v0.5 credit market intelligence: ICE BofA spreads/yields and Moody's yields from FRED (see README for licensing).
+enabled = true
+# Refresh credit series in `daily` (22 FRED requests). FRED answered HTTP 403 to bursts during the first backfill, so
+# requests are spaced 5 s apart. Failures are reported, never retried immediately, and never stop the daily run.
+refresh_in_daily = true
+request_pause_seconds = 5.0
+stale_after_business_days = 3
+# A sample shorter than this is labelled "short sample, not a full credit cycle".
+short_sample_years = "10"
+# Descriptive observation thresholds (not trading signals). Changes are over change_lag_obs observations.
+change_lag_obs = 21
+ig_oas_change_bps = "15"
+hy_oas_change_bps = "50"
+bbb_aaa_change_bps = "10"
+ccc_bb_change_bps = "75"
+percentile_high = "90"
+percentile_low = "10"
+divergence_bps = "20"
+fund_drawdown_pct = "5"
+# Credit premium calculator defaults: hypothetical user assumptions, not estimates for any rating.
+premium_default_probability_pct = "2"
+premium_recovery_pct = "40"
+scenario_funds = ["SHY", "IEF", "TLT", "AGG", "LQD", "HYG", "JNK"]
+
+# Descriptive historical research windows (not regime classifications). Omit `end` for "through latest".
+[[credit.periods]]
+key = "early_2000s"
+name = "Early-2000s recession and credit stress"
+start = "2000-01-03"
+end = "2002-12-31"
+
+[[credit.periods]]
+key = "gfc"
+name = "2007–2009 global financial crisis"
+start = "2007-06-01"
+end = "2009-12-31"
+
+[[credit.periods]]
+key = "stress_2011"
+name = "2011 sovereign and credit market stress"
+start = "2011-04-01"
+end = "2011-12-30"
+
+[[credit.periods]]
+key = "energy_2015"
+name = "2015–2016 energy-related credit stress"
+start = "2014-06-02"
+end = "2016-06-30"
+
+[[credit.periods]]
+key = "tightening_2018"
+name = "2018 monetary tightening"
+start = "2018-01-02"
+end = "2018-12-31"
+
+[[credit.periods]]
+key = "pandemic_2020"
+name = "2020 pandemic credit stress"
+start = "2020-01-02"
+end = "2020-12-31"
+
+[[credit.periods]]
+key = "inflation_2022"
+name = "2022 inflation and monetary tightening"
+start = "2022-01-03"
+end = "2022-12-30"
+
+[[credit.periods]]
+key = "ice_window"
+name = "Available ICE BofA window (2023-12 onward)"
+start = "2023-12-19"
+
+# Hypothetical combined scenarios (bps). Not forecasts; edit freely.
+[[credit.scenarios]]
+key = "disinflation"
+name = "Disinflation with stable credit"
+government_bps = -100
+ig_spread_bps = 0
+hy_spread_bps = 0
+
+[[credit.scenarios]]
+key = "recession_stress"
+name = "Recessionary credit stress"
+government_bps = -100
+ig_spread_bps = 100
+hy_spread_bps = 300
+
+[[credit.scenarios]]
+key = "inflationary_tightening"
+name = "Inflationary tightening"
+government_bps = 100
+ig_spread_bps = 25
+hy_spread_bps = 75
+
+[[credit.scenarios]]
+key = "credit_recovery"
+name = "Credit recovery"
+government_bps = 0
+ig_spread_bps = -25
+hy_spread_bps = -100

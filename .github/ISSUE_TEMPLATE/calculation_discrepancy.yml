@@ -1,0 +1,42 @@
+name: Calculation discrepancy
+description: A number looks wrong, or a formula or convention seems misapplied.
+labels: [calculation]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. Calculation reports are the most valuable issues. An independent worked example (by hand, a
+        spreadsheet, a textbook or a published source) makes them actionable.
+  - type: input
+    id: where
+    attributes:
+      label: Where does the number appear?
+      placeholder: "Cash Desk after-tax yield, valuation page DV01, fund 3y annualized return, ..."
+    validations:
+      required: true
+  - type: textarea
+    id: inputs
+    attributes:
+      label: Inputs
+      description: Every input needed to reproduce it (yields, dates, conventions, tax rates, amounts).
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Value shown by Fixed Income Lab
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected value and how you derived it
+      description: Show the formula or cite the source. Note any convention (day count, compounding, clean vs dirty).
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+    validations:
+      required: true

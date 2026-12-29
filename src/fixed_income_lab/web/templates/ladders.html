@@ -1,0 +1,167 @@
+{% extends "base.html" %}{% from "_macros.html" import plot %}
+{% block title %}Capital Maturity · Fixed Income Lab{% endblock %}
+{% macro money(v) -%}{{ usd(v) }}{%- endmacro %}
+{% block content %}
+<h1>Capital maturity &amp; Treasury ladders</h1>
+<p class="sub">How cash and Treasury bills could line up with future capital needs. <strong>Hypothetical model:</strong> Treasury par yield benchmarks stand in for bill prices, so maturity dates and proceeds are modeled estimates, not quotes. Scenarios are illustrations, not forecasts. Strategies are compared, never ranked or recommended. Allocation across asset classes is out of scope.</p>
+
+<form class="entry" method="get" action="/ladders" style="grid-template-columns:repeat(6, 1fr)">
+  <label>Hypothetical capital (USD) <input name="capital" value="{{ form.capital }}"></label>
+  <label>Cash allocation (cash + ladder) <input name="cash" value="{{ form.cash }}"></label>
+  <label>Minimum immediate liquidity <input name="min_liquidity" value="{{ form.min_liquidity }}"></label>
+  <label>Bank APY (%) <input name="apy" value="{{ form.apy }}" list="apys"><datalist id="apys">{% for p in products %}<option value="{{ p.published_yield }}">{{ p.provider }} {{ p.product_name }} ({{ p.verification_status }})</option>{% endfor %}</datalist></label>
+  <label>Horizon (months) <input name="horizon" value="{{ form.horizon }}"></label>
+  <label>Reinvestment <select name="rolling"><option value="yes" {{ "selected" if form.rolling == "yes" }}>Roll into the same term</option><option value="no" {{ "selected" if form.rolling == "no" }}>Hold to maturity, then cash</option></select></label>
+  <label>Tax &amp; compounding <select name="mode">{% for k, v in modes.items() %}<option value="{{ k }}" {{ "selected" if form.mode == k }}>{{ v }}</option>{% endfor %}</select></label>
+  <label>Single-maturity term <select name="single">{% for k, t in terms.items() %}<option value="{{ k }}" {{ "selected" if form.single == k }}>{{ t.label }} ({{ t.bill }})</option>{% endfor %}</select></label>
+  <label>Scenario effective date <input type="date" name="effective" value="{{ form.effective }}"></label>
+  <label>Cash APY follows scenario <select name="cash_follows"><option value="yes" {{ "selected" if form.cash_follows == "yes" }}>Yes (assumption)</option><option value="no" {{ "selected" if form.cash_follows == "no" }}>No, hold fixed</option></select></label>
+  <label>Extra availability dates <input name="checkpoints" value="{{ form.checkpoints }}" placeholder="2027-04-01, 2027-09-15"></label>
+  <label>Show timeline for <select name="view">{% if comp %}{% for sp in comp.specs %}<option value="{{ sp.strategy_id }}" {{ "selected" if view and view.spec.strategy_id == sp.strategy_id }}>{{ sp.label }}</option>{% endfor %}{% endif %}</select></label>
+  <fieldset style="grid-column:1/-1;border:0;padding:0;margin:0">
+    <span class="note">Equal-weight ladder terms:</span>
+    {% for k, t in terms.items() %}<label style="display:inline;font-size:13px;margin-right:10px"><input type="checkbox" name="terms" value="{{ k }}" {{ "checked" if k in form.terms }}> {{ t.label }}</label>{% endfor %}
+  </fieldset>
+  {% for k, t in terms.items() %}<label>Custom {{ t.label }} (USD) <input name="c_{{ k }}" value="{{ form.custom[k] }}"></label>{% endfor %}
+  {% for k, t in terms.items() %}<label>{{ t.label }} yield override (%) <input name="y_{{ k }}" value="{{ form.yields[k] }}" placeholder="{% if comp and comp.yields[k].value is not none and not form.yields[k] %}{{ comp.yields[k].value }}{% endif %}"></label>{% endfor %}
+  <label>Federal rate override (%) <input name="fed" value="{{ form.tax.fed }}" placeholder="profile"></label>
+  <label>State rate override (%) <input name="state" value="{{ form.tax.state }}" placeholder="profile"></label>
+  <label>Local rate override (%) <input name="local" value="{{ form.tax.local }}" placeholder="profile"></label>
+  <label>NIIT override (%) <input name="niit" value="{{ form.tax.niit }}" placeholder="profile"></label>
+  <label>Include stored buckets <select name="include_buckets"><option value="yes" {{ "selected" if form.include_buckets == "yes" }}>Yes</option><option value="no" {{ "selected" if form.include_buckets == "no" }}>No</option></select></label>
+  <label style="grid-column:span 4">Capital requirements: one per line, <code>name | amount | YYYY-MM-DD</code> or <code>+N</code> months
+    <textarea name="reqs" rows="4" style="width:100%;font:inherit;font-size:13px">{{ form.reqs }}</textarea></label>
+  <label>&nbsp;<button>Model strategies</button> <a class="small" href="/ladders?examples=1">load research examples</a></label>
+</form>
+{% if error %}<div class="alert err">Cannot model: {{ error }}</div>{% endif %}
+
+{% if comp %}
+<details open><summary>Assumptions and inputs</summary>
+<ul class="compact small">
+{% set c = comp.inputs.cash %}
+<li>Start {{ comp.inputs.start }}, horizon to {{ comp.inputs.horizon_end }}. Capital ${{ fmt(comp.cfg.capital) }} is hypothetical, separate from recorded balances; nothing is reserved for any bucket automatically.</li>
+<li>Cash APY {{ c.apy }}% — {{ c.label }} <span class="badge {{ 'b-ok' if c.verification in ('published_source','user_confirmed') else 'b-illus' }}">{{ c.verification }}</span>{% if c.observation_date %} observed {{ c.observation_date }}{% endif %}. Compounded daily, credited monthly.</li>
+<li>Tax: {{ comp.inputs.profile.label }} <span class="badge {{ 'b-ok' if comp.inputs.profile.is_confirmed else 'b-illus' }}">{{ comp.inputs.profile.status }}</span>. Treasury interest {{ fmt(comp.rates.treasury, 3) }}% ({{ comp.rates.treasury_formula }}); cash interest {{ fmt(comp.rates.cash, 3) }}% ({{ comp.rates.cash_formula }}).</li>
+<li>Bill yields (bond-equivalent, modeled as investment rates; not quotes):
+{% for k, ty in comp.yields.items() %}{{ ty.term.label }} {% if ty.value is not none %}{{ ty.value }}%{% else %}<strong style="color:var(--bad)">missing</strong>{% endif %} <span class="note">({{ ty.series_id or "—" }}{% if ty.observation_date %}, {{ ty.observation_date }}{% endif %}{% if ty.freshness != "current" %}, {{ ty.freshness }}{% endif %})</span>{{ " · " if not loop.last }}{% endfor %}</li>
+<li>Bills modeled as {% for k, t in terms.items() %}{{ t.label }} = {{ t.bill }} ({{ t.days }} days){{ ", " if not loop.last }}{% endfor %}; price per 100 = 100 / (1 + y·days/365) up to 182 days, 100 / ((1 + y/2)(1 + y·(days/365 − ½))) beyond.</li>
+<li>{{ modes[comp.inputs.reinvestment] }}; {{ "rolling into the same term" if comp.cfg.rolling else "non-rolling: proceeds move to cash" }}. Scenario shifts apply to purchases on or after {{ comp.inputs.effective }} (initial purchases are locked); cash APY {{ "moves with the shift (assumption)" if comp.inputs.cash_follows_shift else "held fixed" }}.</li>
+</ul></details>
+
+<h2>Strategy comparison</h2>
+<table>
+<tr><th>Strategy</th><th class="n">Immediate cash</th><th class="n">Liquidity shortfall</th><th>First maturity</th><th class="n">WAM (days, incl. cash)</th>
+<th class="n">Gross income</th><th class="n">Est. tax</th><th class="n">After-tax income</th><th class="n">After-tax annualized</th>
+<th class="n">Income at variable rates</th><th class="n">Reinvestments</th><th class="n">+100 bp mark-to-market</th></tr>
+{% for sp in comp.specs %}{% set r = comp.results[sp.strategy_id] %}
+<tr><td class="prod" style="min-width:220px"><strong>{{ sp.label }}</strong><br><span class="note">{{ sp.note }}</span>
+{% if sp.allocations %}<br><span class="note">{% if sp.cash_usd %}cash {{ usd(sp.cash_usd) }} · {% endif %}{% for k, a in sp.allocations %}{{ terms[k].label }} {{ usd(a) }}{{ " · " if not loop.last }}{% endfor %}</span>{% endif %}
+{% for w in r.warnings %}<br><span class="small" style="color:var(--warn)">{{ w }}</span>{% endfor %}</td>
+{% if r.ok %}
+<td class="n">{{ usd(sp.cash_usd) }}</td>
+<td class="n">{% if comp.liquidity_shortfall[sp.strategy_id] > 0 %}<strong style="color:var(--bad)">{{ usd(comp.liquidity_shortfall[sp.strategy_id]) }}</strong>{% else %}—{% endif %}</td>
+<td>{{ r.first_maturity or "— (cash)" }}</td>
+<td class="n">{{ fmt(r.wam_days_total, 0) }}</td>
+<td class="n">{{ usd(r.gross_income) }}</td><td class="n">{{ usd(r.tax) }}</td><td class="n"><strong>{{ usd(r.after_tax_income) }}</strong></td>
+<td class="n">{{ fmt(r.after_tax_annualized, 3) }}%</td>
+<td class="n">{{ fmt(r.variable_rate_income_share, 0) }}%</td>
+<td class="n">{{ r.reinvested_count }}</td>
+<td class="n">{{ usd(r.mtm_plus_100bp, True) }}</td>
+{% else %}<td colspan="11"><strong style="color:var(--bad)">Not modeled:</strong> {{ r.unavailable }}</td>{% endif %}
+</tr>{% endfor %}
+</table>
+<p class="note">Not ranked: higher estimated income comes with different liquidity, reinvestment and market-value exposure. "Income at variable rates" = share of income earned at rates not fixed at the start (bill reinvestments and cash). "+100 bp mark-to-market" = change in the initial bills' modeled value if yields rose 100 bp immediately and they were sold; nothing is lost if held to maturity (absent default). Income on bills still open at the horizon is accreted at the purchase yield.</p>
+
+<div class="grid2">
+{{ plot("availability", charts.availability) }}
+{% if charts.timeline %}{{ plot("timeline", charts.timeline) }}{% endif %}
+</div>
+<p class="note">Accessible = cash on hand plus proceeds of bills that matured and were rolled, assuming you stop rolling at their last maturity before the date (interest after that maturity is ignored). Amounts are gross (pre-tax) and include interest earned by rolled bills, so they can exceed the initial bills' first-maturity proceeds. Locked = needs a sale before maturity. Red crosses mark capital requirements.</p>
+
+<h2>Capital available by date (no early sales)</h2>
+<table>
+<tr><th>Strategy</th><th class="n">{{ comp.inputs.start }}</th>{% for d in comp.checkpoints %}<th class="n">{{ d }}</th>{% endfor %}</tr>
+{% for sp in comp.specs %}{% set r = comp.results[sp.strategy_id] %}{% if r.ok %}
+<tr><td>{{ sp.label }}</td><td class="n">{{ usd(r.snapshots[comp.inputs.start].accessible_if_rolling_stopped) }}</td>{% for d in comp.checkpoints %}<td class="n">{{ usd(r.snapshots[d].accessible_if_rolling_stopped) }}<br><span class="note">locked {{ usd(r.snapshots[d].locked) }}</span></td>{% endfor %}</tr>
+{% endif %}{% endfor %}
+</table>
+
+{% if view and view.ok %}
+<h2>Maturity schedule: {{ view.spec.label }}</h2>
+<details {{ "open" if view.events | length < 40 }}><summary>{{ view.events | length }} modeled cash-flow events to {{ comp.inputs.horizon_end }}</summary>
+<table style="width:auto">
+<tr><th>Date</th><th>Event</th><th>Term</th><th class="n">Amount</th><th>Detail</th></tr>
+{% for e in view.events %}<tr><td>{{ e.date }}</td><td>{{ e.kind | replace("_", " ") }}</td><td>{{ terms[e.term].label if e.term else "" }}</td><td class="n">{{ usd(e.amount) }}</td><td class="small">{{ e.detail }}</td></tr>{% endfor %}
+</table></details>
+<table style="width:auto;margin-top:8px">
+<tr><th>Initial bill</th><th>Purchase</th><th>Modeled maturity</th><th class="n">Yield (BEY)</th><th class="n">Price per 100</th><th class="n">Cost</th><th class="n">Proceeds</th><th class="n">Interest</th></tr>
+{% for t in view.tranches if t.initial %}<tr><td>{{ t.term.bill }}</td><td>{{ t.purchase_date }}</td><td>{{ t.maturity_date }}</td><td class="n">{{ t.yield_pct }}%</td><td class="n">{{ fmt(t.price_per_100, 4) }}</td><td class="n">{{ usd(t.cost) }}</td><td class="n">{{ usd(t.face) }}</td><td class="n">{{ usd(t.interest) }}</td></tr>{% endfor %}
+</table>
+<p class="note">Contractual (modeled) proceeds of bills already bought are fixed; only reinvestments see new rates.</p>
+{% endif %}
+
+<h2>Reinvestment scenarios</h2>
+<table>
+<tr><th class="n">Treasury shift</th>{% for sp in comp.specs %}<th class="n">{{ sp.label }}</th>{% endfor %}</tr>
+{% for row in comp.scenarios %}<tr{% if row.shift_bps == 0 %} style="font-weight:600"{% endif %}><td class="n">{{ "%+d" % row.shift_bps }} bp</td>
+{% for sp in comp.specs %}{% set r = row.results[sp.strategy_id] %}<td class="n">{% if r.ok %}{{ usd(r.after_tax_income) }}<br><span class="note">at horizon {{ usd(r.horizon.accessible_if_rolling_stopped) }}</span>{% else %}—{% endif %}</td>{% endfor %}</tr>{% endfor %}
+</table>
+<p class="note">After-tax income over the horizon and capital accessible at the horizon. Shifts apply only to purchases and reinvestments on or after {{ comp.inputs.effective }}; the initial bills keep their modeled proceeds. Hypothetical, not forecasts.</p>
+
+<h2>Capital requirements</h2>
+{% if comp.requirements %}
+<table>
+<tr><th>Requirement</th><th>Strategy</th><th class="n">Accessible by date</th><th class="n">Shortfall</th><th class="n">All needs to date</th><th class="n">Still invested (locked)</th><th>Maturities before</th><th>Notes</th></tr>
+{% for q in comp.requirements | sort(attribute="date") %}
+{% for sp in comp.specs %}{% set ms = comp.matches[sp.strategy_id] | selectattr("requirement", "equalto", q) | list %}{% if ms %}{% set m = ms[0] %}
+<tr>{% if loop.first %}<td rowspan="{{ comp.specs | length }}"><strong>{{ q.name }}</strong><br>{{ usd(q.amount) }} by {{ q.date }}<br><span class="note">{{ q.basis | replace("_", " ") }}</span></td>{% endif %}
+<td style="min-width:180px">{{ sp.label }}</td>
+{% if m.evaluated %}
+<td class="n">{{ usd(m.accessible_if_rolling_stopped) }}</td>
+<td class="n">{% if m.shortfall > 0 %}<strong style="color:var(--bad)">{{ usd(m.shortfall) }}</strong>{% else %}—{% endif %}</td>
+<td class="n">{{ usd(m.cumulative_required) }}{% if m.cumulative_shortfall > 0 %}<br><span class="note">short {{ usd(m.cumulative_shortfall) }}</span>{% endif %}</td>
+<td class="n">{{ usd(m.locked) }}</td>
+<td class="small">{{ m.maturities_before | length }}</td>
+<td class="small">{% if m.depends_on_early_liquidation %}<span class="badge b-stale">early sale needed</span> {% endif %}{% if m.insufficient_capital %}<span class="badge b-missing">exceeds capital</span> {% endif %}{% for f in m.flags if not f.startswith("meeting") %}{{ f }}{{ "; " if not loop.last }}{% endfor %}</td>
+{% else %}<td colspan="6" class="note">{{ m.flags | join("; ") }}</td>{% endif %}
+</tr>{% endif %}{% endfor %}{% endfor %}
+</table>
+<p class="note">Each requirement is checked on its own; "All needs to date" adds every requirement up to that date, if they are separate needs. Withdrawals are not simulated. {{ "Early liquidation is not modeled: bills sold before maturity get the market price at that time, not guaranteed par — an unquantified risk." }}</p>
+{% else %}<p class="note">No requirements entered. Add lines above, or capital buckets below with an amount and a date.</p>{% endif %}
+
+<h2>Tax and compounding conventions</h2>
+<table style="width:auto">
+<tr><th>Convention ({{ comp.results[comp.tax_mode_strategy].spec.label }})</th><th class="n">Gross income</th><th class="n">Est. tax</th><th class="n">After-tax income</th></tr>
+{% for m, r in comp.tax_modes.items() %}<tr{% if m == comp.inputs.reinvestment %} style="font-weight:600"{% endif %}><td>{{ modes[m] }}</td>{% if r.ok %}<td class="n">{{ usd(r.gross_income) }}</td><td class="n">{{ usd(r.tax) }}</td><td class="n">{{ usd(r.after_tax_income) }}</td>{% else %}<td colspan="3">—</td>{% endif %}</tr>{% endfor %}
+</table>
+<p class="note">Gross: every dollar of interest is reinvested and tax is estimated on the total at the horizon. After-tax reinvestment: the estimated tax on each maturity's interest (and each cash credit) is set aside at 0% and only the rest is reinvested. This is a modeling convention, not your actual tax payment schedule (estimated payments and withholding follow their own calendar). Distributed: only principal is reinvested; interest is paid out and held at 0%.</p>
+{% endif %}
+
+<h2 id="buckets">Capital buckets</h2>
+<p class="note">Optional research inputs: a bucket with an amount and a date becomes a capital requirement above, and minimum liquidity amounts are added together. Templates only fill in the name and purpose. Nothing is allocated or reserved automatically, and amounts are hypothetical unless you mark them actual. A planned emergency fund is not assumed to be funded.</p>
+{% if saved %}<div class="alert ok">Saved bucket "{{ saved }}".</div>{% endif %}
+{% if bucket_error %}<div class="alert err">{{ bucket_error }}</div>{% endif %}
+<table>
+<tr><th>Bucket</th><th>Purpose</th><th class="n">Amount</th><th>Basis</th><th>Earliest withdrawal</th><th>Expected requirement</th><th class="n">Min. immediate liquidity</th><th>Early liquidation</th><th>Notes</th><th></th></tr>
+{% for b in buckets %}<tr><td>{{ b.name }}</td><td class="small">{{ b.purpose }}</td><td class="n">{{ usd(b.amount_usd) }}</td><td>{{ b.amount_basis }}</td><td>{{ b.earliest_withdrawal_date or "—" }}</td><td>{{ b.required_date or "—" }}</td><td class="n">{{ usd(b.min_immediate_liquidity_usd) }}</td><td>{{ "acceptable" if b.early_liquidation_acceptable else "not acceptable" }}</td><td class="small">{{ b.notes }}</td>
+<td><form method="post" action="/ladders/buckets/{{ b.id }}/delete" style="margin:0"><button class="small" style="padding:2px 8px">Remove</button></form></td></tr>
+{% else %}<tr><td colspan="10" class="note">No buckets configured.</td></tr>{% endfor %}
+</table>
+<form class="entry" method="post" action="/ladders/buckets" style="grid-template-columns:repeat(5, 1fr);margin-top:8px">
+  <label>Template (optional) <select name="template"><option value="">—</option>{% for k, v in templates_list.items() %}<option value="{{ k }}">{{ v[0] }}</option>{% endfor %}</select></label>
+  <label>Name <input name="name" placeholder="from template if blank"></label>
+  <label>Purpose <input name="purpose"></label>
+  <label>Amount (USD) * <input name="amount_usd" required></label>
+  <label>Basis <select name="amount_basis"><option value="hypothetical">hypothetical</option><option value="actual">actual</option></select></label>
+  <label>Earliest withdrawal <input type="date" name="earliest_withdrawal_date"></label>
+  <label>Expected requirement date <input type="date" name="required_date"></label>
+  <label>Min. immediate liquidity <input name="min_immediate_liquidity_usd" value="0"></label>
+  <label>Early liquidation acceptable <select name="early_liquidation_acceptable"><option value="no">No</option><option value="yes">Yes</option></select></label>
+  <label>Notes <input name="notes"></label>
+  <label>&nbsp;<button>Save bucket</button></label>
+</form>
+
+<h2>Limitations</h2>
+<ul class="compact small">{% for l in limitations %}<li>{{ l }}</li>{% endfor %}</ul>
+<p class="note">Machine-readable: <a href="/exports/capital_alternatives.v1.json">capital_alternatives.v1.json</a> (daily, from settings defaults).</p>
+{% endblock %}

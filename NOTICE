@@ -1,0 +1,18 @@
+Fixed Income Lab
+Copyright 2026 Alex (github.com/alexanderjulianmartinez)
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This repository contains no third-party source code. Dependencies (listed in pyproject.toml and uv.lock) are
+installed separately and are distributed under their own licenses; the web interface serves the Plotly.js bundle
+from the separately installed plotly package (MIT License).
+
+The software license covers this repository's source code and documentation only. It grants no rights in
+third-party financial data. Data from the US Treasury, FRED (Federal Reserve Bank of St. Louis), ICE Data Indices,
+Moody's, fund issuers or any other provider is retrieved by each user from the provider and remains subject to that
+provider's terms. See docs/data-sources.md.
+
+This product uses the FRED(R) API but is not endorsed or certified by the Federal Reserve Bank of St. Louis.
+
+Fixed Income Lab is a research and education tool. It does not provide investment, tax or legal advice, does not
+execute transactions and makes no buy or sell recommendations.

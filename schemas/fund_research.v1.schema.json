@@ -1,0 +1,1311 @@
+{
+  "$defs": {
+    "AlternativeOut": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "market_benchmark",
+            "cash_product"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "published_yield_pct": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Published Yield Pct"
+        },
+        "yield_convention": {
+          "title": "Yield Convention",
+          "type": "string"
+        },
+        "comparable_effective_annual_pct": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Comparable Effective Annual Pct"
+        },
+        "comparability": {
+          "enum": [
+            "exact",
+            "annualized_estimate",
+            "unsupported"
+          ],
+          "title": "Comparability",
+          "type": "string"
+        },
+        "effective_tax_rate_pct": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Effective Tax Rate Pct"
+        },
+        "after_tax_yield_pct": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "After Tax Yield Pct"
+        },
+        "observation_date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Observation Date"
+        },
+        "verification_status": {
+          "title": "Verification Status",
+          "type": "string"
+        },
+        "source_reference": {
+          "title": "Source Reference",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "kind",
+        "published_yield_pct",
+        "yield_convention",
+        "comparable_effective_annual_pct",
+        "comparability",
+        "effective_tax_rate_pct",
+        "after_tax_yield_pct",
+        "observation_date",
+        "verification_status",
+        "source_reference"
+      ],
+      "title": "AlternativeOut",
+      "type": "object"
+    },
+    "CharacteristicOut": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "title": "Field",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "string"
+        },
+        "unit": {
+          "title": "Unit",
+          "type": "string"
+        },
+        "as_of_date": {
+          "format": "date",
+          "title": "As Of Date",
+          "type": "string"
+        },
+        "convention": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Convention"
+        },
+        "published_label": {
+          "title": "Published Label",
+          "type": "string"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "source_reference": {
+          "title": "Source Reference",
+          "type": "string"
+        },
+        "verification_status": {
+          "title": "Verification Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "field",
+        "label",
+        "value",
+        "unit",
+        "as_of_date",
+        "convention",
+        "published_label",
+        "source",
+        "source_reference",
+        "verification_status"
+      ],
+      "title": "CharacteristicOut",
+      "type": "object"
+    },
+    "CreditOut": {
+      "additionalProperties": false,
+      "properties": {
+        "as_of_date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "As Of Date"
+        },
+        "breakdown": {
+          "items": {
+            "$ref": "#/$defs/CreditRowOut"
+          },
+          "title": "Breakdown",
+          "type": "array"
+        },
+        "below_investment_grade_or_not_rated_pct": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Below Investment Grade Or Not Rated Pct"
+        }
+      },
+      "required": [
+        "as_of_date",
+        "breakdown",
+        "below_investment_grade_or_not_rated_pct"
+      ],
+      "title": "CreditOut",
+      "type": "object"
+    },
+    "CreditRowOut": {
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "weight_pct": {
+          "pattern": "^-?\\d+(\\.\\d+)?$",
+          "title": "Weight Pct",
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "weight_pct"
+      ],
+      "title": "CreditRowOut",
+      "type": "object"
+    },
+    "DrawdownOut": {
+      "additionalProperties": false,
+      "properties": {
+        "depth_pct": {
+          "pattern": "^-?\\d+(\\.\\d+)?$",
+          "title": "Depth Pct",
+          "type": "string"
+        },
+        "peak_date": {
+          "format": "date",
+          "title": "Peak Date",
+          "type": "string"
+        },
+        "trough_date": {
+          "format": "date",
+          "title": "Trough Date",
+          "type": "string"
+        },
+        "recovery_date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Recovery Date"
+        },
+        "current_from_peak_pct": {
+          "pattern": "^-?\\d+(\\.\\d+)?$",
+          "title": "Current From Peak Pct",
+          "type": "string"
+        }
+      },
+      "required": [
+        "depth_pct",
+        "peak_date",
+        "trough_date",
+        "recovery_date",
+        "current_from_peak_pct"
+      ],
+      "title": "DrawdownOut",
+      "type": "object"
+    },
+    "DurationOut": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "title": "Type",
+          "type": "string"
+        },
+        "field": {
+          "title": "Field",
+          "type": "string"
+        },
+        "years": {
+          "pattern": "^-?\\d+(\\.\\d+)?$",
+          "title": "Years",
+          "type": "string"
+        },
+        "as_of_date": {
+          "format": "date",
+          "title": "As Of Date",
+          "type": "string"
+        },
+        "published_label": {
+          "title": "Published Label",
+          "type": "string"
+        },
+        "source_reference": {
+          "title": "Source Reference",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "field",
+        "years",
+        "as_of_date",
+        "published_label",
+        "source_reference"
+      ],
+      "title": "DurationOut",
+      "type": "object"
+    },
+    "FreshnessOut": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "title": "Status",
+          "type": "string"
+        },
+        "latest_observation_date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Latest Observation Date"
+        },
+        "business_days_elapsed": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Business Days Elapsed"
+        },
+        "detail": {
+          "title": "Detail",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "latest_observation_date",
+        "business_days_elapsed",
+        "detail"
+      ],
+      "title": "FreshnessOut",
+      "type": "object"
+    },
+    "FundOut": {
+      "additionalProperties": false,
+      "properties": {
+        "ticker": {
+          "title": "Ticker",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "configured_name": {
+          "title": "Configured Name",
+          "type": "string"
+        },
+        "issuer": {
+          "title": "Issuer",
+          "type": "string"
+        },
+        "instrument_type": {
+          "enum": [
+            "etf",
+            "money_market_fund"
+          ],
+          "title": "Instrument Type",
+          "type": "string"
+        },
+        "category": {
+          "title": "Category",
+          "type": "string"
+        },
+        "category_label": {
+          "title": "Category Label",
+          "type": "string"
+        },
+        "data_adapter": {
+          "enum": [
+            "ishares",
+            "ssga",
+            "manual"
+          ],
+          "title": "Data Adapter",
+          "type": "string"
+        },
+        "issuer_url": {
+          "title": "Issuer Url",
+          "type": "string"
+        },
+        "identity_verified_from_issuer": {
+          "title": "Identity Verified From Issuer",
+          "type": "boolean"
+        },
+        "research_only": {
+          "const": true,
+          "title": "Research Only",
+          "type": "boolean"
+        },
+        "acquisition_eligible": {
+          "const": false,
+          "title": "Acquisition Eligible",
+          "type": "boolean"
+        },
+        "characteristics": {
+          "items": {
+            "$ref": "#/$defs/CharacteristicOut"
+          },
+          "title": "Characteristics",
+          "type": "array"
+        },
+        "standardized_yield": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/YieldOut"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "duration": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DurationOut"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "expense_ratio_pct": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Expense Ratio Pct"
+        },
+        "credit_quality": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CreditOut"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tax": {
+          "$ref": "#/$defs/TaxOut"
+        },
+        "performance": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PerformanceOut"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "official_returns": {
+          "items": {
+            "$ref": "#/$defs/CharacteristicOut"
+          },
+          "title": "Official Returns",
+          "type": "array"
+        },
+        "rate_scenarios": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ScenariosOut"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "distributions_trailing_12m_per_share": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Distributions Trailing 12M Per Share"
+        },
+        "risks": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Risks",
+          "type": "array"
+        },
+        "liquidity": {
+          "title": "Liquidity",
+          "type": "string"
+        },
+        "data_quality": {
+          "$ref": "#/$defs/QualityOut"
+        }
+      },
+      "required": [
+        "ticker",
+        "name",
+        "configured_name",
+        "issuer",
+        "instrument_type",
+        "category",
+        "category_label",
+        "data_adapter",
+        "issuer_url",
+        "identity_verified_from_issuer",
+        "research_only",
+        "acquisition_eligible",
+        "characteristics",
+        "standardized_yield",
+        "duration",
+        "expense_ratio_pct",
+        "credit_quality",
+        "tax",
+        "performance",
+        "official_returns",
+        "rate_scenarios",
+        "distributions_trailing_12m_per_share",
+        "risks",
+        "liquidity",
+        "data_quality"
+      ],
+      "title": "FundOut",
+      "type": "object"
+    },
+    "ModeledOut": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "title": "Key",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "assumptions": {
+          "title": "Assumptions",
+          "type": "string"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "frequency": {
+          "enum": [
+            "daily",
+            "monthly"
+          ],
+          "title": "Frequency",
+          "type": "string"
+        },
+        "first_date": {
+          "format": "date",
+          "title": "First Date",
+          "type": "string"
+        },
+        "last_date": {
+          "format": "date",
+          "title": "Last Date",
+          "type": "string"
+        },
+        "trailing": {
+          "items": {
+            "$ref": "#/$defs/PeriodOut"
+          },
+          "title": "Trailing",
+          "type": "array"
+        },
+        "modeled": {
+          "const": true,
+          "title": "Modeled",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "key",
+        "label",
+        "assumptions",
+        "source",
+        "frequency",
+        "first_date",
+        "last_date",
+        "trailing",
+        "modeled"
+      ],
+      "title": "ModeledOut",
+      "type": "object"
+    },
+    "ObservationOut": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "title": "Kind",
+          "type": "string"
+        },
+        "subject": {
+          "title": "Subject",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "detail": {
+          "title": "Detail",
+          "type": "string"
+        },
+        "supporting": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Supporting",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "subject",
+        "title",
+        "detail",
+        "supporting"
+      ],
+      "title": "ObservationOut",
+      "type": "object"
+    },
+    "PerformanceOut": {
+      "additionalProperties": false,
+      "properties": {
+        "series_kind": {
+          "enum": [
+            "total_return",
+            "price_return",
+            "modeled_total_return"
+          ],
+          "title": "Series Kind",
+          "type": "string"
+        },
+        "series_label": {
+          "title": "Series Label",
+          "type": "string"
+        },
+        "frequency": {
+          "enum": [
+            "daily",
+            "monthly"
+          ],
+          "title": "Frequency",
+          "type": "string"
+        },
+        "first_date": {
+          "format": "date",
+          "title": "First Date",
+          "type": "string"
+        },
+        "last_date": {
+          "format": "date",
+          "title": "Last Date",
+          "type": "string"
+        },
+        "inception_date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Inception Date"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "trailing": {
+          "items": {
+            "$ref": "#/$defs/PeriodOut"
+          },
+          "title": "Trailing",
+          "type": "array"
+        },
+        "volatility_3y_pct": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Volatility 3Y Pct"
+        },
+        "volatility_full_history_pct": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Volatility Full History Pct"
+        },
+        "max_drawdown_full_history": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DrawdownOut"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "max_drawdown_3y": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DrawdownOut"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "notes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Notes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "series_kind",
+        "series_label",
+        "frequency",
+        "first_date",
+        "last_date",
+        "inception_date",
+        "source",
+        "trailing",
+        "volatility_3y_pct",
+        "volatility_full_history_pct",
+        "max_drawdown_full_history",
+        "max_drawdown_3y",
+        "notes"
+      ],
+      "title": "PerformanceOut",
+      "type": "object"
+    },
+    "PeriodOut": {
+      "additionalProperties": false,
+      "properties": {
+        "period": {
+          "title": "Period",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "start_date": {
+          "format": "date",
+          "title": "Start Date",
+          "type": "string"
+        },
+        "end_date": {
+          "format": "date",
+          "title": "End Date",
+          "type": "string"
+        },
+        "total_return_pct": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Total Return Pct"
+        },
+        "annualized_pct": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Annualized Pct"
+        },
+        "status": {
+          "enum": [
+            "ok",
+            "insufficient_history"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "note": {
+          "title": "Note",
+          "type": "string"
+        }
+      },
+      "required": [
+        "period",
+        "label",
+        "start_date",
+        "end_date",
+        "total_return_pct",
+        "annualized_pct",
+        "status",
+        "note"
+      ],
+      "title": "PeriodOut",
+      "type": "object"
+    },
+    "QualityOut": {
+      "additionalProperties": false,
+      "properties": {
+        "characteristics_freshness": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FreshnessOut"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "history_freshness": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FreshnessOut"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "history_kind": {
+          "title": "History Kind",
+          "type": "string"
+        },
+        "missing": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing",
+          "type": "array"
+        },
+        "conflicts": {
+          "title": "Conflicts",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "characteristics_freshness",
+        "history_freshness",
+        "history_kind",
+        "missing",
+        "conflicts"
+      ],
+      "title": "QualityOut",
+      "type": "object"
+    },
+    "ScenarioRowOut": {
+      "additionalProperties": false,
+      "properties": {
+        "shift_bps": {
+          "title": "Shift Bps",
+          "type": "integer"
+        },
+        "estimated_price_change_pct": {
+          "pattern": "^-?\\d+(\\.\\d+)?$",
+          "title": "Estimated Price Change Pct",
+          "type": "string"
+        }
+      },
+      "required": [
+        "shift_bps",
+        "estimated_price_change_pct"
+      ],
+      "title": "ScenarioRowOut",
+      "type": "object"
+    },
+    "ScenariosOut": {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "title": "Method",
+          "type": "string"
+        },
+        "duration_years": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Duration Years"
+        },
+        "duration_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Duration Type"
+        },
+        "rows": {
+          "items": {
+            "$ref": "#/$defs/ScenarioRowOut"
+          },
+          "title": "Rows",
+          "type": "array"
+        }
+      },
+      "required": [
+        "method",
+        "duration_years",
+        "duration_type",
+        "rows"
+      ],
+      "title": "ScenariosOut",
+      "type": "object"
+    },
+    "TaxOut": {
+      "additionalProperties": false,
+      "properties": {
+        "tax_character": {
+          "title": "Tax Character",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "estimated",
+            "range",
+            "not_modeled"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "effective_rate_pct": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Effective Rate Pct"
+        },
+        "least_taxed_rate_pct": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Least Taxed Rate Pct"
+        },
+        "most_taxed_rate_pct": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Most Taxed Rate Pct"
+        },
+        "after_tax_yield_pct": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "After Tax Yield Pct"
+        },
+        "after_tax_yield_low_pct": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "After Tax Yield Low Pct"
+        },
+        "after_tax_yield_high_pct": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "After Tax Yield High Pct"
+        },
+        "basis": {
+          "title": "Basis",
+          "type": "string"
+        },
+        "formula": {
+          "title": "Formula",
+          "type": "string"
+        },
+        "notes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Notes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "tax_character",
+        "status",
+        "effective_rate_pct",
+        "least_taxed_rate_pct",
+        "most_taxed_rate_pct",
+        "after_tax_yield_pct",
+        "after_tax_yield_low_pct",
+        "after_tax_yield_high_pct",
+        "basis",
+        "formula",
+        "notes"
+      ],
+      "title": "TaxOut",
+      "type": "object"
+    },
+    "YieldOut": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "title": "Field",
+          "type": "string"
+        },
+        "value_pct": {
+          "pattern": "^-?\\d+(\\.\\d+)?$",
+          "title": "Value Pct",
+          "type": "string"
+        },
+        "convention": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Convention"
+        },
+        "convention_label": {
+          "title": "Convention Label",
+          "type": "string"
+        },
+        "as_of_date": {
+          "format": "date",
+          "title": "As Of Date",
+          "type": "string"
+        },
+        "source_reference": {
+          "title": "Source Reference",
+          "type": "string"
+        },
+        "verification_status": {
+          "title": "Verification Status",
+          "type": "string"
+        },
+        "comparable_effective_annual_pct": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Comparable Effective Annual Pct"
+        },
+        "comparability": {
+          "enum": [
+            "exact",
+            "annualized_estimate",
+            "unsupported"
+          ],
+          "title": "Comparability",
+          "type": "string"
+        },
+        "conversion": {
+          "title": "Conversion",
+          "type": "string"
+        },
+        "note": {
+          "title": "Note",
+          "type": "string"
+        }
+      },
+      "required": [
+        "field",
+        "value_pct",
+        "convention",
+        "convention_label",
+        "as_of_date",
+        "source_reference",
+        "verification_status",
+        "comparable_effective_annual_pct",
+        "comparability",
+        "conversion",
+        "note"
+      ],
+      "title": "YieldOut",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "source_lab": {
+      "const": "fixed_income_lab",
+      "default": "fixed_income_lab",
+      "title": "Source Lab",
+      "type": "string"
+    },
+    "generated_at": {
+      "format": "date-time",
+      "title": "Generated At",
+      "type": "string"
+    },
+    "as_of_date": {
+      "format": "date",
+      "title": "As Of Date",
+      "type": "string"
+    },
+    "currency": {
+      "const": "USD",
+      "default": "USD",
+      "title": "Currency",
+      "type": "string"
+    },
+    "research_only": {
+      "const": true,
+      "title": "Research Only",
+      "type": "boolean"
+    },
+    "acquisition_eligible": {
+      "const": false,
+      "title": "Acquisition Eligible",
+      "type": "boolean"
+    },
+    "ranked": {
+      "const": false,
+      "title": "Ranked",
+      "type": "boolean"
+    },
+    "capital_usd_hypothetical": {
+      "pattern": "^-?\\d+(\\.\\d+)?$",
+      "title": "Capital Usd Hypothetical",
+      "type": "string"
+    },
+    "tax_profile_status": {
+      "title": "Tax Profile Status",
+      "type": "string"
+    },
+    "funds": {
+      "items": {
+        "$ref": "#/$defs/FundOut"
+      },
+      "title": "Funds",
+      "type": "array"
+    },
+    "modeled_treasury_strategies": {
+      "items": {
+        "$ref": "#/$defs/ModeledOut"
+      },
+      "title": "Modeled Treasury Strategies",
+      "type": "array"
+    },
+    "cash_and_treasury_alternatives": {
+      "items": {
+        "$ref": "#/$defs/AlternativeOut"
+      },
+      "title": "Cash And Treasury Alternatives",
+      "type": "array"
+    },
+    "observations": {
+      "items": {
+        "$ref": "#/$defs/ObservationOut"
+      },
+      "title": "Observations",
+      "type": "array"
+    },
+    "limitations": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Limitations",
+      "type": "array"
+    },
+    "warnings": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Warnings",
+      "type": "array"
+    }
+  },
+  "required": [
+    "generated_at",
+    "as_of_date",
+    "research_only",
+    "acquisition_eligible",
+    "ranked",
+    "capital_usd_hypothetical",
+    "tax_profile_status",
+    "funds",
+    "modeled_treasury_strategies",
+    "cash_and_treasury_alternatives",
+    "observations",
+    "limitations",
+    "warnings"
+  ],
+  "title": "FundResearchV1",
+  "type": "object"
+}

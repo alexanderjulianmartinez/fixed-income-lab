@@ -1,0 +1,83 @@
+{% extends "base.html" %}{% from "_macros.html" import plot, badge %}
+{% block title %}{{ v.ticker }} · Funds · Fixed Income Lab{% endblock %}
+{% block content %}
+<p class="small"><a href="/funds">← Funds</a> · <a href="/funds/compare?k={{ v.ticker }}&k=model_tbill_3m">compare</a></p>
+<h1>{{ v.ticker }} — {{ v.name }}</h1>
+<p class="sub">{{ v.fund.issuer }} · {{ v.fund.category_label }} · {{ "money market fund" if v.fund.is_money_market else "exchange-traded fund" }} · data: {{ v.fund.adapter }} {% if v.fund.url %}(<a href="{{ v.fund.url }}" rel="noreferrer">issuer page</a>){% endif %} · research only, not a recommendation.
+Identity from configuration.</p>
+{% if v.fund.notes %}<p class="note">{{ v.fund.notes }}</p>{% endif %}
+
+<div class="cards">
+  <div class="card"><div class="note">Standardized yield</div>{% if v.yield_obs %}<div class="big">{{ v.yield_obs.value }}%</div><div class="note">{{ v.yield_obs.spec.label }} · as of {{ v.yield_obs.as_of }} · {{ v.yield_obs.verification }}</div>{% else %}<div class="big">—</div><div class="note">no observation</div>{% endif %}</div>
+  <div class="card"><div class="note">After-tax yield ({{ v.tax.status }})</div><div class="big">{% if v.after_tax_estimate is not none %}{{ pct(v.after_tax_estimate, 2) }}{% elif v.after_tax_low is not none %}{{ pct(v.after_tax_low, 2) }}–{{ pct(v.after_tax_high, 2) }}{% else %}—{% endif %}</div><div class="note">{{ v.tax.basis or "—" }}</div></div>
+  <div class="card"><div class="note">Duration</div><div class="big">{% if v.duration %}{{ "%.2f"|format(v.duration.value|float) }} y{% else %}—{% endif %}</div><div class="note">{% if v.duration %}{{ v.duration.label or v.duration.spec.label }} · as of {{ v.duration.as_of }}{% else %}not published / not observed{% endif %}</div></div>
+  <div class="card"><div class="note">Expense ratio</div><div class="big">{{ v.expense.value ~ "%" if v.expense else "—" }}</div><div class="note">{{ v.expense.label if v.expense else "" }}</div></div>
+</div>
+
+<h2>Characteristics (latest observation per field)</h2>
+<table><thead><tr><th>Field</th><th class="num">Value</th><th>Published label</th><th>Convention</th><th>As of</th><th>Source</th><th>Verification</th></tr></thead><tbody>
+{% for o in v.obs.values() if not o.field.startswith("official_return_") %}
+<tr><td>{{ o.spec.label }}</td><td class="num">{{ o.value }}{% if o.spec.unit in ("%", "bps") %} {{ o.spec.unit }}{% elif o.spec.unit %} <span class="note">{{ o.spec.unit }}</span>{% endif %}</td><td class="small">{{ o.label }}</td><td class="small">{{ o.convention or "" }}</td><td class="small">{{ o.as_of }}</td><td class="small">{{ o.source }}{% if o.source_reference.startswith("http") %} <a href="{{ o.source_reference }}" rel="noreferrer">link</a>{% else %} <span class="note">{{ o.source_reference }}</span>{% endif %}</td><td class="small">{{ o.verification }}</td></tr>
+{% else %}<tr><td colspan="7" class="note">No observations yet. Add published values below, or import prices and distributions from CSV.</td></tr>{% endfor %}
+</tbody></table>
+{% if v.yield_normalized %}<p class="note">Yield convention: {{ CONVENTIONS.get(v.yield_obs.convention, "") }}. {{ v.yield_normalized.note }}{% if v.yield_normalized.formula %} Conversion: {{ v.yield_normalized.formula }}.{% endif %} Distribution yield is not expected total return; portfolio YTM is gross of fund expenses.</p>{% endif %}
+{% if history %}<p class="small">Observation history: {% for k, h in history.items() %}{{ FUND_FIELDS[k].label }}: {% for o in h[-6:] %}{{ o.value }} ({{ o.as_of }}){{ ", " if not loop.last }}{% endfor %}. {% endfor %}</p>{% endif %}
+
+<h2>Historical performance</h2>
+{% if v.series %}
+<p class="note"><strong>{{ v.series.label }}</strong> — {{ v.series.kind_label }}, {{ v.series.frequency }} data from {{ v.series.points[0][0] }} to {{ v.series.last }}; source {{ v.series.source }}.{% if v.series.inception %} Fund inception {{ v.series.inception }}: no pre-inception performance is shown.{% endif %}</p>
+{% for n in v.performance_notes %}<p class="note">{{ n }}</p>{% endfor %}
+<table><thead><tr><th>Period</th><th>From</th><th>To</th><th class="num">Return</th><th class="num">Annualized</th><th></th></tr></thead><tbody>
+{% for r in v.trailing %}<tr><td>{{ r.label }}</td><td class="small">{{ r.start }}</td><td class="small">{{ r.end }}</td><td class="num">{{ pct(r.total_pct, 2) }}</td><td class="num">{{ pct(r.annualized_pct, 2) }}</td><td class="note">{{ r.note }}</td></tr>{% endfor %}
+<tr><td>Volatility (annualized)</td><td colspan="2" class="small">3 years / full history</td><td class="num">{{ pct(v.volatility_3y, 2) }}</td><td class="num">{{ pct(v.volatility_all, 2) }}</td><td class="note">sample std. dev. of {{ v.series.frequency }} returns × √{{ 12 if v.series.frequency == "monthly" else 252 }}</td></tr>
+{% for label, dd in (("Max drawdown, full history", v.drawdown), ("Max drawdown, 3 years", v.drawdown_3y)) %}{% if dd %}<tr><td>{{ label }}</td><td class="small">{{ dd.peak_date }}</td><td class="small">{{ dd.trough_date }}</td><td class="num">{{ pct(dd.depth_pct, 2) }}</td><td></td><td class="note">recovered {{ dd.recovery_date or "not yet" }}; now {{ pct(dd.current_pct, 2) }} from peak</td></tr>{% endif %}{% endfor %}
+</tbody></table>
+{% if growth %}<div class="grid2">{{ plot("growth", growth) }}{{ plot("dd", drawdown_fig) }}</div>{% endif %}
+{% else %}<p class="note">No historical price or total-return data for this fund (no automated source). Nothing is estimated in its place.</p>{% endif %}
+{% set off = v.official_returns() %}
+{% if off %}<p class="small"><strong>Official NAV total returns</strong> (issuer, {{ off[0].label }}, as of {{ off[0].as_of }}): {% for o in off %}{{ o.spec.label.replace("Official NAV total return, ", "") }} {{ o.value }}%{{ "; " if not loop.last }}{% endfor %}.</p>{% endif %}
+
+<h2>Interest-rate sensitivity</h2>
+{% if v.scenarios %}
+<table><thead><tr>{% for sc in v.scenarios %}<th class="num">{{ "%+d"|format(sc.shift_bps) }} bp</th>{% endfor %}</tr></thead><tbody><tr>{% for sc in v.scenarios %}<td class="num">{{ pct(sc.price_change_pct, 2, True) }}</td>{% endfor %}</tr></tbody></table>
+<p class="note">Estimated price change ≈ −{{ v.duration.spec.label|lower }} ({{ v.duration.value }} y, as of {{ v.duration.as_of }}) × yield change. {{ parallel_note }} Income is not included. {% if v.fund.category in ("ig_corporate", "high_yield", "aggregate") %}Credit spread changes are a separate source of risk and are not modeled.{% endif %}</p>
+{% elif v.fund.is_money_market %}<p class="note">Money market funds are not analysed with duration here: they hold very short instruments (WAM is limited to 60 days by rule) and seek a stable $1.00 NAV.</p>
+{% else %}<p class="note">No published duration observed, so no estimate is made (duration is never inferred from the fund's name or category).</p>{% endif %}
+
+<div class="grid2">
+<div>
+<h2>Credit quality</h2>
+{% if v.credit %}<table><thead><tr><th>Rating</th><th class="num">Weight</th></tr></thead><tbody>{% for lab, w in v.credit %}<tr><td>{{ lab }}</td><td class="num">{{ w }}%</td></tr>{% endfor %}</tbody></table>
+<p class="note">Issuer breakdown as of {{ v.credit_as_of }} (% of market value; may include cash and derivatives). Below investment grade or not rated: {{ pct(v.below_ig_pct, 2) }}.</p>{% else %}<p class="note">No credit breakdown observed.</p>{% endif %}
+</div>
+<div>
+<h2>Tax treatment</h2>
+<p class="small">{{ v.fund.tax_character }} — status <strong>{{ v.tax.status }}</strong>{% if v.tax.formula %}; {{ v.tax.formula }}{% endif %}</p>
+<ul class="compact small">{% for n in v.tax.notes if n %}<li>{{ n }}</li>{% endfor %}</ul>
+<h2>Liquidity</h2><p class="small">{{ v.liquidity }}</p>
+</div>
+</div>
+
+<h2>Risk factors</h2>
+<ul class="compact small">{% for r in v.risks %}<li>{{ r }}</li>{% endfor %}<li>Distributions are not the same as total return: a bond fund can pay distributions while its price falls by more.</li></ul>
+
+{% if dists %}
+<h2>Recent distributions</h2>
+<p class="note">Trailing 12 months: {{ v.distributions_12m }} per share (stored distribution history).</p>
+<table><thead><tr><th>Ex-date</th><th>Pay date</th><th class="num">Total</th><th class="num">Income</th><th class="num">ST gain</th><th class="num">LT gain</th><th class="num">Return of capital</th></tr></thead><tbody>
+{% for d in dists %}<tr><td>{{ d.ex_date }}</td><td>{{ d.pay_date or "" }}</td><td class="num">{{ d.total }}</td><td class="num">{{ d.income if d.income is not none else "—" }}</td><td class="num">{{ d.short_term_gain if d.short_term_gain is not none else "—" }}</td><td class="num">{{ d.long_term_gain if d.long_term_gain is not none else "—" }}</td><td class="num">{{ d.return_of_capital if d.return_of_capital is not none else "—" }}</td></tr>{% endfor %}
+</tbody></table>{% endif %}
+
+<h2 id="observe">Add a manual observation</h2>
+{% if saved %}<div class="alert ok">Saved {{ saved }}.</div>{% endif %}{% if error %}<div class="alert err">Not saved: {{ error }}</div>{% endif %}
+<form class="entry" method="post" action="/funds/{{ v.ticker }}/observe" style="grid-template-columns:repeat(4, 1fr)">
+  <label>Field <select name="field">{% for f in fields %}<option value="{{ f.key }}" {{ "selected" if (v.fund.is_money_market and f.key == "sec_yield_7d_pct") or (not v.fund.is_money_market and f.key == "sec_yield_30d_pct") }}>{{ f.label }}{% if f.convention %} [{{ f.convention }}]{% endif %}</option>{% endfor %}</select></label>
+  <label>Value (as published) <input name="value" required></label>
+  <label>As-of date printed by the source <input type="date" name="as_of_date" value="{{ today }}" required></label>
+  <label>Verification <select name="verification_status">{% for k in FUND_VERIFICATION if k != "issuer_page" %}<option value="{{ k }}" {{ "selected" if k == "user_reported_unconfirmed" }}>{{ k }}</option>{% endfor %}</select></label>
+  <label style="grid-column:span 3">Source (URL or where you read it) <input name="source_reference" required></label>
+  <label>Notes <input name="notes"></label>
+  <label>&nbsp;<button>Record observation</button></label>
+</form>
+<p class="note">Observations are append-only; a newer as-of date supersedes older ones for display, and history is kept. Yields keep the convention of the chosen field; never enter a distribution yield as an SEC yield.</p>
+{% endblock %}

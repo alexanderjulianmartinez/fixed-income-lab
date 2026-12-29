@@ -1,0 +1,64 @@
+[project]
+name = "fixed-income-lab"
+version = "0.6.0"
+description = "Local-first fixed-income research toolkit: Treasury curves, cash and after-tax comparisons, bond valuation, bill ladders, bond funds and credit spreads."
+authors = [
+    { name = "Alex (alexanderjulianmartinez)" }
+]
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+readme = "README.md"
+keywords = ["fixed-income", "bonds", "treasury", "yield-curve", "credit-spreads", "duration", "financial-research"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Operating System :: OS Independent",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Topic :: Office/Business :: Financial :: Investment",
+]
+
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.168.2",
+    "holidays>=0.111",
+    "httpx>=0.29.0",
+    "jinja2>=3.1.6",
+    "markdown>=3.11.4",
+    "plotly>=7.2.0",
+    "pydantic>=2.14.4",
+    "python-multipart>=0.0.36",
+    "typer>=0.29.4",
+    "uvicorn[standard]>=0.58.0",
+]
+
+[project.urls]
+Repository = "https://github.com/alexanderjulianmartinez/fixed-income-lab"
+
+[project.scripts]
+fixed-income-lab = "fixed_income_lab.cli:app"
+
+[build-system]
+requires = ["uv_build>=0.11.11,<0.12.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "jsonschema>=4.26.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E731"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/fixed_income_lab/reports/daily.py" = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,322 @@
+# Fixed-income fund research universe (v0.4). A configurable RESEARCH WATCHLIST, not a portfolio, an allocation
+# or an approved purchase list. Edit freely: add a [[fund]] block, or set enabled = false.
+#
+# Identity fields here (name, issuer, type, category) are configuration. `url` is a link for you to read the issuer's
+# published figures; nothing fetches it. adapter = "manual" (the only value): data come from manual observations
+# (`fixed-income-lab funds observe ...` or the fund page form) and CSV imports (`funds import-prices`,
+# `funds import-distributions`), each with its source.
+#
+# category: treasury_bill | floating_rate_treasury | short_treasury | intermediate_treasury | long_treasury | tips |
+#           aggregate | ig_corporate | high_yield | municipal | money_market | equity_reference
+# tax_character (distributions, for after-tax estimates):
+#   treasury_fund   - interest from US obligations may be state/local exempt ONLY for the disclosed fraction
+#   government_mmf  - same rule as treasury_fund
+#   prime_mmf       - money market fund holding non-government paper: treated as fully taxable unless configured
+#   taxable_bond    - corporate / aggregate interest: treated as fully taxable unless a fraction is configured
+#   municipal_fund  - needs the disclosed federal-exempt fraction and the exempt fraction for YOUR state
+#   equity          - not modeled (equity reference only)
+#
+# [fund.tax] (optional) records a verified annual fund tax disclosure or an explicit user assumption:
+#   us_gov_obligations_pct  - % of income from US government obligations (state/local exemption pass-through)
+#   federal_exempt_pct      - municipal funds: % of income that is federally exempt-interest dividends
+#   state_exempt_pct        - municipal funds: % exempt in the tax profile's state (in-state bonds)
+#   tax_year, source, verification ("published_source" or "user_assumption"), notes
+# Missing tax inputs are never assumed: definitive after-tax figures are withheld and only bounds are shown.
+
+[[fund]]
+ticker = "SGOV"
+name = "iShares 0-3 Month Treasury Bond ETF"
+issuer = "BlackRock iShares"
+instrument_type = "etf"
+category = "treasury_bill"
+tax_character = "treasury_fund"
+adapter = "manual"
+url = "https://www.ishares.com/us/products/314116/ishares-0-3-month-treasury-bond-etf"
+
+[[fund]]
+ticker = "BIL"
+name = "State Street SPDR Bloomberg 1-3 Month T-Bill ETF"
+issuer = "State Street Global Advisors"
+instrument_type = "etf"
+category = "treasury_bill"
+tax_character = "treasury_fund"
+adapter = "manual"
+url = "https://www.ssga.com/us/en/intermediary/etfs/state-street-spdr-bloomberg-1-3-month-t-bill-etf-bil"
+[fund.tax]
+us_gov_obligations_pct = "97.26"
+tax_year = 2025
+source = "https://www.ssga.com/library-content/products/fund-docs/etfs/us/tax-documents/SPDR_ICI_Tax_Summary_Secondary.xlsx"
+verification = "published_source"
+notes = "SPDR ETF 2025 Tax Summary (Secondary Layout): % of income from federal securities 0.9726; no state listed under 'threshold requirements for passthrough of interest from federal obligations not satisfied' (CA, CT, NY thresholds met). Applied to state and, as a simplification, NYC local tax."
+
+[[fund]]
+ticker = "USFR"
+name = "WisdomTree Floating Rate Treasury Fund"
+issuer = "WisdomTree"
+instrument_type = "etf"
+category = "floating_rate_treasury"
+tax_character = "treasury_fund"
+adapter = "manual"
+url = "https://www.wisdomtree.com/investments/etfs/fixed-income/usfr"
+notes = "Manual observations only."
+
+[[fund]]
+ticker = "TFLO"
+name = "iShares Treasury Floating Rate Bond ETF"
+issuer = "BlackRock iShares"
+instrument_type = "etf"
+category = "floating_rate_treasury"
+tax_character = "treasury_fund"
+adapter = "manual"
+url = "https://www.ishares.com/us/products/260652/ishares-treasury-floating-rate-bond-etf"
+
+[[fund]]
+ticker = "SHY"
+name = "iShares 1-3 Year Treasury Bond ETF"
+issuer = "BlackRock iShares"
+instrument_type = "etf"
+category = "short_treasury"
+tax_character = "treasury_fund"
+adapter = "manual"
+url = "https://www.ishares.com/us/products/239452/ishares-1-3-year-treasury-bond-etf"
+
+[[fund]]
+ticker = "VGSH"
+name = "Vanguard Short-Term Treasury ETF"
+issuer = "Vanguard"
+instrument_type = "etf"
+category = "short_treasury"
+tax_character = "treasury_fund"
+adapter = "manual"
+url = "https://investor.vanguard.com/investment-products/etfs/profile/vgsh"
+notes = "Manual observations only."
+
+[[fund]]
+ticker = "IEF"
+name = "iShares 7-10 Year Treasury Bond ETF"
+issuer = "BlackRock iShares"
+instrument_type = "etf"
+category = "intermediate_treasury"
+tax_character = "treasury_fund"
+adapter = "manual"
+url = "https://www.ishares.com/us/products/239456/ishares-7-10-year-treasury-bond-etf"
+
+[[fund]]
+ticker = "VGIT"
+name = "Vanguard Intermediate-Term Treasury ETF"
+issuer = "Vanguard"
+instrument_type = "etf"
+category = "intermediate_treasury"
+tax_character = "treasury_fund"
+adapter = "manual"
+url = "https://investor.vanguard.com/investment-products/etfs/profile/vgit"
+notes = "Manual observations only."
+
+[[fund]]
+ticker = "TLT"
+name = "iShares 20+ Year Treasury Bond ETF"
+issuer = "BlackRock iShares"
+instrument_type = "etf"
+category = "long_treasury"
+tax_character = "treasury_fund"
+adapter = "manual"
+url = "https://www.ishares.com/us/products/239454/ishares-20-year-treasury-bond-etf"
+
+[[fund]]
+ticker = "VGLT"
+name = "Vanguard Long-Term Treasury ETF"
+issuer = "Vanguard"
+instrument_type = "etf"
+category = "long_treasury"
+tax_character = "treasury_fund"
+adapter = "manual"
+url = "https://investor.vanguard.com/investment-products/etfs/profile/vglt"
+notes = "Manual observations only."
+
+[[fund]]
+ticker = "TIP"
+name = "iShares TIPS Bond ETF"
+issuer = "BlackRock iShares"
+instrument_type = "etf"
+category = "tips"
+tax_character = "treasury_fund"
+adapter = "manual"
+url = "https://www.ishares.com/us/products/239467/ishares-tips-bond-etf"
+
+[[fund]]
+ticker = "VTIP"
+name = "Vanguard Short-Term Inflation-Protected Securities ETF"
+issuer = "Vanguard"
+instrument_type = "etf"
+category = "tips"
+tax_character = "treasury_fund"
+adapter = "manual"
+url = "https://investor.vanguard.com/investment-products/etfs/profile/vtip"
+notes = "Manual observations only."
+
+[[fund]]
+ticker = "BND"
+name = "Vanguard Total Bond Market ETF"
+issuer = "Vanguard"
+instrument_type = "etf"
+category = "aggregate"
+tax_character = "taxable_bond"
+adapter = "manual"
+url = "https://investor.vanguard.com/investment-products/etfs/profile/bnd"
+notes = "Manual observations only."
+
+[[fund]]
+ticker = "AGG"
+name = "iShares Core U.S. Aggregate Bond ETF"
+issuer = "BlackRock iShares"
+instrument_type = "etf"
+category = "aggregate"
+tax_character = "taxable_bond"
+adapter = "manual"
+url = "https://www.ishares.com/us/products/239458/ishares-core-us-aggregate-bond-etf"
+
+[[fund]]
+ticker = "LQD"
+name = "iShares iBoxx $ Investment Grade Corporate Bond ETF"
+issuer = "BlackRock iShares"
+instrument_type = "etf"
+category = "ig_corporate"
+tax_character = "taxable_bond"
+adapter = "manual"
+url = "https://www.ishares.com/us/products/239566/ishares-iboxx-investment-grade-corporate-bond-etf"
+
+[[fund]]
+ticker = "VCSH"
+name = "Vanguard Short-Term Corporate Bond ETF"
+issuer = "Vanguard"
+instrument_type = "etf"
+category = "ig_corporate"
+tax_character = "taxable_bond"
+adapter = "manual"
+url = "https://investor.vanguard.com/investment-products/etfs/profile/vcsh"
+notes = "Manual observations only."
+
+[[fund]]
+ticker = "HYG"
+name = "iShares iBoxx $ High Yield Corporate Bond ETF"
+issuer = "BlackRock iShares"
+instrument_type = "etf"
+category = "high_yield"
+tax_character = "taxable_bond"
+adapter = "manual"
+url = "https://www.ishares.com/us/products/239565/ishares-iboxx-high-yield-corporate-bond-etf"
+
+[[fund]]
+ticker = "JNK"
+name = "State Street SPDR Bloomberg High Yield Bond ETF"
+issuer = "State Street Global Advisors"
+instrument_type = "etf"
+category = "high_yield"
+tax_character = "taxable_bond"
+adapter = "manual"
+url = "https://www.ssga.com/us/en/intermediary/etfs/state-street-spdr-bloomberg-high-yield-bond-etf-jnk"
+
+[[fund]]
+ticker = "VTEB"
+name = "Vanguard Tax-Exempt Bond ETF"
+issuer = "Vanguard"
+instrument_type = "etf"
+category = "municipal"
+tax_character = "municipal_fund"
+adapter = "manual"
+url = "https://investor.vanguard.com/investment-products/etfs/profile/vteb"
+notes = "Manual observations only. National municipal fund: state exemption applies only to the in-state share."
+
+[[fund]]
+ticker = "NYF"
+name = "iShares New York Muni Bond ETF"
+issuer = "BlackRock iShares"
+instrument_type = "etf"
+category = "municipal"
+tax_character = "municipal_fund"
+adapter = "manual"
+url = "https://www.ishares.com/us/products/239767/ishares-new-york-muni-bond-etf"
+
+[[fund]]
+ticker = "VMFXX"
+name = "Vanguard Federal Money Market Fund"
+issuer = "Vanguard"
+instrument_type = "money_market_fund"
+category = "money_market"
+tax_character = "government_mmf"
+adapter = "manual"
+url = "https://investor.vanguard.com/investment-products/mutual-funds/profile/vmfxx"
+notes = "Enter the 7-day SEC yield manually (convention sec_7day_yield)."
+
+[[fund]]
+ticker = "VUSXX"
+name = "Vanguard Treasury Money Market Fund"
+issuer = "Vanguard"
+instrument_type = "money_market_fund"
+category = "money_market"
+tax_character = "government_mmf"
+adapter = "manual"
+url = "https://investor.vanguard.com/investment-products/mutual-funds/profile/vusxx"
+notes = "Enter the 7-day SEC yield manually (convention sec_7day_yield)."
+
+[[fund]]
+ticker = "SPAXX"
+name = "Fidelity Government Money Market Fund"
+issuer = "Fidelity"
+instrument_type = "money_market_fund"
+category = "money_market"
+tax_character = "government_mmf"
+adapter = "manual"
+url = "https://fundresearch.fidelity.com/mutual-funds/summary/31617H102"
+notes = "Enter the 7-day SEC yield manually (convention sec_7day_yield)."
+
+[[fund]]
+ticker = "SWVXX"
+name = "Schwab Value Advantage Money Fund (Investor Shares)"
+issuer = "Schwab Asset Management"
+instrument_type = "money_market_fund"
+category = "money_market"
+tax_character = "prime_mmf"
+adapter = "manual"
+url = "https://www.schwabassetmanagement.com/products/swvxx"
+notes = "Prime (non-government) money fund per its name; classification not verified; confirm it in the fund's documents."
+
+[[fund]]
+ticker = "IVV"
+name = "iShares Core S&P 500 ETF"
+issuer = "BlackRock iShares"
+instrument_type = "etf"
+category = "equity_reference"
+tax_character = "equity"
+adapter = "manual"
+url = "https://www.ishares.com/us/products/239726/ishares-core-s-p-500-etf"
+notes = "Optional broad equity reference (tracks the same index as VOO). Not a fixed-income fund."
+
+# Modeled Treasury strategies built from stored official Treasury par yields (US_TREASURY source only). These are
+# MODELED total returns with documented assumptions, never observed fund performance.
+[[modeled]]
+key = "model_tbill_3m"
+label = "Modeled: rolling 3-month Treasury bill"
+kind = "bill_accrual"
+series_id = "TSY_3M"
+
+[[modeled]]
+key = "model_cmt_2y"
+label = "Modeled: constant-maturity 2-year Treasury (monthly roll)"
+kind = "par_bond_roll"
+series_id = "TSY_2Y"
+tenor_years = 2
+
+[[modeled]]
+key = "model_cmt_10y"
+label = "Modeled: constant-maturity 10-year Treasury (monthly roll)"
+kind = "par_bond_roll"
+series_id = "TSY_10Y"
+tenor_years = 10
+
+[[modeled]]
+key = "model_cmt_20y"
+label = "Modeled: constant-maturity 20-year Treasury (monthly roll)"
+kind = "par_bond_roll"
+series_id = "TSY_20Y"
+tenor_years = 20

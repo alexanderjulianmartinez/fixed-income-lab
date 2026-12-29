@@ -1,0 +1,18 @@
+# Example personal overrides. Copy to config/settings.local.toml (gitignored) and edit. Only the keys you set
+# change; every other value comes from config/settings.toml.
+
+[cash_desk]
+# Hypothetical what-if capital used for income comparisons.
+default_capital_usd = "25000"
+
+[capital_maturity]
+cash_allocation_usd = "5000"
+custom_allocation_usd = { "3m" = "5000", "6m" = "5000", "12m" = "10000" }
+
+[web]
+port = 8780
+
+[schedule]
+hour = 19
+minute = 0
+timezone = "America/New_York"

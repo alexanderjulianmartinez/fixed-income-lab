@@ -1,0 +1,35 @@
+name: Data source question or proposal
+description: A source changed its format, refuses requests, or you propose a new public source.
+labels: [data-source]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        New sources must permit automated access and the intended use. Fixed Income Lab does not scrape sites that
+        refuse automated access, bypass rate limits or bot protection, or commit data that may not be redistributed.
+        Please do not paste licensed data (for example ICE BofA or Moody's values) into the issue.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options: [Existing source changed or broke, Existing source refuses requests, Proposal for a new source]
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source and series or URL
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Error messages, HTTP status, format changes; for proposals, what it would add.
+    validations:
+      required: true
+  - type: textarea
+    id: terms
+    attributes:
+      label: Terms of use
+      description: Link the provider's terms, and say whether they permit automated access and the intended use.

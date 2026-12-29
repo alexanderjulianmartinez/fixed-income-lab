@@ -1,0 +1,46 @@
+name: Bug report
+description: Something does not work as documented.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please do not attach your database, reports, exports, `.env` or local configuration: they may contain personal
+        financial details or licensed data. If possible, reproduce the problem with the synthetic demo database
+        (`fixed-income-lab demo`).
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Commands run, pages opened, inputs used.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Error output or screenshot
+      render: shell
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      placeholder: "0.6.0 or a commit SHA"
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: OS and Python version
+      placeholder: "macOS 15, Python 3.12.8"
+  - type: dropdown
+    id: data
+    attributes:
+      label: Which database?
+      options: [Demo database, Real data downloaded with the tool, Test suite only]

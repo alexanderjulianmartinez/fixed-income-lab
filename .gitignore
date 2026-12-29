@@ -1,0 +1,20 @@
+# Python / tooling
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Secrets
+.env
+
+# Local research data (personal; regenerate with `fixed-income-lab backfill` / `daily`)
+data/*
+!data/.gitkeep
+reports/*
+!reports/.gitkeep
+exports/*
+!exports/.gitkeep
+
+# Personal configuration overrides (see config/*.example.toml and README "Configuration")
+config/*.local.toml

@@ -1,0 +1,995 @@
+{
+  "$defs": {
+    "AlternateObservation": {
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "enum": [
+            "FRED",
+            "US_TREASURY"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "source_series": {
+          "title": "Source Series",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Value"
+        },
+        "observation_date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Observation Date"
+        },
+        "data_quality": {
+          "enum": [
+            "current",
+            "stale",
+            "missing",
+            "unavailable"
+          ],
+          "title": "Data Quality",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "source_series",
+        "value",
+        "observation_date",
+        "data_quality"
+      ],
+      "title": "AlternateObservation",
+      "type": "object"
+    },
+    "Benchmark": {
+      "additionalProperties": false,
+      "properties": {
+        "benchmark_id": {
+          "title": "Benchmark Id",
+          "type": "string"
+        },
+        "category": {
+          "enum": [
+            "government_yield",
+            "government_real_yield"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "instrument": {
+          "const": "us_treasury_constant_maturity_benchmark",
+          "default": "us_treasury_constant_maturity_benchmark",
+          "title": "Instrument",
+          "type": "string"
+        },
+        "maturity_months": {
+          "title": "Maturity Months",
+          "type": "integer"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Value"
+        },
+        "value_type": {
+          "const": "observed",
+          "default": "observed",
+          "title": "Value Type",
+          "type": "string"
+        },
+        "unit": {
+          "const": "annualized_percent",
+          "default": "annualized_percent",
+          "title": "Unit",
+          "type": "string"
+        },
+        "yield_convention": {
+          "enum": [
+            "constant_maturity_par_yield",
+            "constant_maturity_real_par_yield"
+          ],
+          "title": "Yield Convention",
+          "type": "string"
+        },
+        "observation_date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Observation Date"
+        },
+        "source": {
+          "enum": [
+            "FRED",
+            "US_TREASURY"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "source_series": {
+          "title": "Source Series",
+          "type": "string"
+        },
+        "source_url": {
+          "title": "Source Url",
+          "type": "string"
+        },
+        "source_reference": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "exact request the stored value came from",
+          "title": "Source Reference"
+        },
+        "ingested_at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Ingested At"
+        },
+        "executable_quote": {
+          "const": false,
+          "default": false,
+          "title": "Executable Quote",
+          "type": "boolean"
+        },
+        "acquisition_eligible": {
+          "const": false,
+          "default": false,
+          "title": "Acquisition Eligible",
+          "type": "boolean"
+        },
+        "data_quality": {
+          "enum": [
+            "current",
+            "stale",
+            "missing",
+            "unavailable"
+          ],
+          "title": "Data Quality",
+          "type": "string"
+        },
+        "freshness_detail": {
+          "title": "Freshness Detail",
+          "type": "string"
+        },
+        "changes": {
+          "$ref": "#/$defs/Changes"
+        },
+        "preferred": {
+          "description": "true if this source is the one selected for current reporting",
+          "title": "Preferred",
+          "type": "boolean"
+        },
+        "alternate_sources": {
+          "items": {
+            "$ref": "#/$defs/AlternateObservation"
+          },
+          "title": "Alternate Sources",
+          "type": "array"
+        }
+      },
+      "required": [
+        "benchmark_id",
+        "category",
+        "maturity_months",
+        "value",
+        "yield_convention",
+        "observation_date",
+        "source",
+        "source_series",
+        "source_url",
+        "source_reference",
+        "ingested_at",
+        "data_quality",
+        "freshness_detail",
+        "changes",
+        "preferred"
+      ],
+      "title": "Benchmark",
+      "type": "object"
+    },
+    "CashComparison": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "market_benchmark",
+            "cash_product"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "government_yield_benchmark",
+            "personal_holding",
+            "external_comparison",
+            "acceptance_test"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "verification_status": {
+          "title": "Verification Status",
+          "type": "string"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "enum": [
+                "FRED",
+                "US_TREASURY"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Source"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "provider": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Provider"
+        },
+        "category": {
+          "title": "Category",
+          "type": "string"
+        },
+        "published_yield": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Published Yield"
+        },
+        "published_unit": {
+          "const": "annualized_percent",
+          "default": "annualized_percent",
+          "title": "Published Unit",
+          "type": "string"
+        },
+        "yield_convention": {
+          "title": "Yield Convention",
+          "type": "string"
+        },
+        "comparable_annual_yield": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Comparable Annual Yield"
+        },
+        "comparable_basis": {
+          "const": "effective_annual_yield_percent",
+          "default": "effective_annual_yield_percent",
+          "title": "Comparable Basis",
+          "type": "string"
+        },
+        "comparability": {
+          "enum": [
+            "exact",
+            "annualized_estimate",
+            "unsupported"
+          ],
+          "title": "Comparability",
+          "type": "string"
+        },
+        "effective_tax_rate_pct": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Effective Tax Rate Pct"
+        },
+        "tax_treatment_basis": {
+          "title": "Tax Treatment Basis",
+          "type": "string"
+        },
+        "after_tax_yield": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "After Tax Yield"
+        },
+        "estimated_annual_after_tax_income_usd": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Estimated Annual After Tax Income Usd"
+        },
+        "observation_date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Observation Date"
+        },
+        "data_quality": {
+          "enum": [
+            "current",
+            "stale",
+            "missing",
+            "unavailable"
+          ],
+          "title": "Data Quality",
+          "type": "string"
+        },
+        "value_type": {
+          "const": "calculated",
+          "default": "calculated",
+          "title": "Value Type",
+          "type": "string"
+        },
+        "rankable": {
+          "title": "Rankable",
+          "type": "boolean"
+        },
+        "caveats": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Caveats",
+          "type": "array"
+        },
+        "executable_quote": {
+          "const": false,
+          "default": false,
+          "title": "Executable Quote",
+          "type": "boolean"
+        },
+        "acquisition_eligible": {
+          "const": false,
+          "default": false,
+          "title": "Acquisition Eligible",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "kind",
+        "role",
+        "verification_status",
+        "source",
+        "name",
+        "provider",
+        "category",
+        "published_yield",
+        "yield_convention",
+        "comparable_annual_yield",
+        "comparability",
+        "effective_tax_rate_pct",
+        "tax_treatment_basis",
+        "after_tax_yield",
+        "estimated_annual_after_tax_income_usd",
+        "observation_date",
+        "data_quality",
+        "rankable",
+        "caveats"
+      ],
+      "title": "CashComparison",
+      "type": "object"
+    },
+    "CashContext": {
+      "additionalProperties": false,
+      "properties": {
+        "capital_usd": {
+          "pattern": "^-?\\d+(\\.\\d+)?$",
+          "title": "Capital Usd",
+          "type": "string"
+        },
+        "tax_profile_status": {
+          "title": "Tax Profile Status",
+          "type": "string"
+        },
+        "tax_profile_label": {
+          "title": "Tax Profile Label",
+          "type": "string"
+        },
+        "tax_rates_pct": {
+          "additionalProperties": {
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string"
+          },
+          "title": "Tax Rates Pct",
+          "type": "object"
+        },
+        "niit_applies": {
+          "title": "Niit Applies",
+          "type": "boolean"
+        },
+        "model": {
+          "title": "Model",
+          "type": "string"
+        },
+        "capital_is_hypothetical": {
+          "const": true,
+          "default": true,
+          "title": "Capital Is Hypothetical",
+          "type": "boolean"
+        },
+        "recorded_personal_balance_usd": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Recorded Personal Balance Usd"
+        },
+        "assumptions": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Assumptions",
+          "type": "array"
+        }
+      },
+      "required": [
+        "capital_usd",
+        "tax_profile_status",
+        "tax_profile_label",
+        "tax_rates_pct",
+        "niit_applies",
+        "model",
+        "recorded_personal_balance_usd",
+        "assumptions"
+      ],
+      "title": "CashContext",
+      "type": "object"
+    },
+    "ChangeOut": {
+      "additionalProperties": false,
+      "properties": {
+        "value_bps": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Value Bps"
+        },
+        "reference_date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Reference Date"
+        }
+      },
+      "required": [
+        "value_bps",
+        "reference_date"
+      ],
+      "title": "ChangeOut",
+      "type": "object"
+    },
+    "Changes": {
+      "additionalProperties": false,
+      "properties": {
+        "one_observation": {
+          "$ref": "#/$defs/ChangeOut"
+        },
+        "five_observations": {
+          "$ref": "#/$defs/ChangeOut"
+        },
+        "approx_one_month": {
+          "$ref": "#/$defs/ChangeOut"
+        }
+      },
+      "required": [
+        "one_observation",
+        "five_observations",
+        "approx_one_month"
+      ],
+      "title": "Changes",
+      "type": "object"
+    },
+    "DataQuality": {
+      "additionalProperties": false,
+      "properties": {
+        "latest_successful_ingestion": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Latest Successful Ingestion"
+        },
+        "sources": {
+          "items": {
+            "$ref": "#/$defs/SourceStatus"
+          },
+          "title": "Sources",
+          "type": "array"
+        },
+        "source_selection_rule": {
+          "title": "Source Selection Rule",
+          "type": "string"
+        },
+        "source_comparison": {
+          "$ref": "#/$defs/SourceComparisonOut"
+        },
+        "missing_series": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing Series",
+          "type": "array"
+        },
+        "stale_series": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Stale Series",
+          "type": "array"
+        },
+        "source_failures": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Source Failures",
+          "type": "array"
+        }
+      },
+      "required": [
+        "latest_successful_ingestion",
+        "sources",
+        "source_selection_rule",
+        "source_comparison",
+        "missing_series",
+        "stale_series",
+        "source_failures"
+      ],
+      "title": "DataQuality",
+      "type": "object"
+    },
+    "DerivedBenchmark": {
+      "additionalProperties": false,
+      "properties": {
+        "benchmark_id": {
+          "title": "Benchmark Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "curve_spread",
+            "breakeven_inflation_proxy"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "FRED",
+            "US_TREASURY"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Value"
+        },
+        "value_type": {
+          "const": "calculated",
+          "default": "calculated",
+          "title": "Value Type",
+          "type": "string"
+        },
+        "unit": {
+          "enum": [
+            "basis_points",
+            "annualized_percent"
+          ],
+          "title": "Unit",
+          "type": "string"
+        },
+        "observation_date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Observation Date"
+        },
+        "inputs": {
+          "items": {
+            "$ref": "#/$defs/DerivedInput"
+          },
+          "title": "Inputs",
+          "type": "array"
+        },
+        "methodology": {
+          "title": "Methodology",
+          "type": "string"
+        },
+        "interpretation": {
+          "title": "Interpretation",
+          "type": "string"
+        },
+        "data_quality": {
+          "enum": [
+            "current",
+            "stale",
+            "missing",
+            "unavailable"
+          ],
+          "title": "Data Quality",
+          "type": "string"
+        },
+        "changes": {
+          "$ref": "#/$defs/Changes"
+        }
+      },
+      "required": [
+        "benchmark_id",
+        "kind",
+        "source",
+        "value",
+        "unit",
+        "observation_date",
+        "inputs",
+        "methodology",
+        "interpretation",
+        "data_quality",
+        "changes"
+      ],
+      "title": "DerivedBenchmark",
+      "type": "object"
+    },
+    "DerivedInput": {
+      "additionalProperties": false,
+      "properties": {
+        "source_series": {
+          "title": "Source Series",
+          "type": "string"
+        },
+        "value": {
+          "pattern": "^-?\\d+(\\.\\d+)?$",
+          "title": "Value",
+          "type": "string"
+        },
+        "unit": {
+          "const": "annualized_percent",
+          "default": "annualized_percent",
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_series",
+        "value"
+      ],
+      "title": "DerivedInput",
+      "type": "object"
+    },
+    "SourceComparisonOut": {
+      "additionalProperties": false,
+      "properties": {
+        "overlapping_observations": {
+          "title": "Overlapping Observations",
+          "type": "integer"
+        },
+        "differing_observations": {
+          "title": "Differing Observations",
+          "type": "integer"
+        },
+        "max_abs_diff_bps": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Max Abs Diff Bps"
+        },
+        "recent_differences": {
+          "items": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "title": "Recent Differences",
+          "type": "array"
+        },
+        "note": {
+          "title": "Note",
+          "type": "string"
+        }
+      },
+      "required": [
+        "overlapping_observations",
+        "differing_observations",
+        "max_abs_diff_bps",
+        "recent_differences",
+        "note"
+      ],
+      "title": "SourceComparisonOut",
+      "type": "object"
+    },
+    "SourceStatus": {
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "enum": [
+            "FRED",
+            "US_TREASURY"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "latest_observation_date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Latest Observation Date"
+        },
+        "latest_successful_ingestion": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Latest Successful Ingestion"
+        },
+        "series_current": {
+          "title": "Series Current",
+          "type": "integer"
+        },
+        "series_total": {
+          "title": "Series Total",
+          "type": "integer"
+        },
+        "failed_series": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Failed Series",
+          "type": "array"
+        }
+      },
+      "required": [
+        "source",
+        "latest_observation_date",
+        "latest_successful_ingestion",
+        "series_current",
+        "series_total",
+        "failed_series"
+      ],
+      "title": "SourceStatus",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.1",
+      "default": "1.1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "source_lab": {
+      "const": "fixed_income_lab",
+      "default": "fixed_income_lab",
+      "title": "Source Lab",
+      "type": "string"
+    },
+    "generated_at": {
+      "format": "date-time",
+      "title": "Generated At",
+      "type": "string"
+    },
+    "as_of_observation_date": {
+      "anyOf": [
+        {
+          "format": "date",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "As Of Observation Date"
+    },
+    "currency": {
+      "const": "USD",
+      "default": "USD",
+      "title": "Currency",
+      "type": "string"
+    },
+    "semantics": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Semantics",
+      "type": "object"
+    },
+    "benchmarks": {
+      "items": {
+        "$ref": "#/$defs/Benchmark"
+      },
+      "title": "Benchmarks",
+      "type": "array"
+    },
+    "source_observations": {
+      "items": {
+        "$ref": "#/$defs/Benchmark"
+      },
+      "title": "Source Observations",
+      "type": "array"
+    },
+    "derived_benchmarks": {
+      "items": {
+        "$ref": "#/$defs/DerivedBenchmark"
+      },
+      "title": "Derived Benchmarks",
+      "type": "array"
+    },
+    "cash_comparison_context": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/CashContext"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "cash_comparisons": {
+      "items": {
+        "$ref": "#/$defs/CashComparison"
+      },
+      "title": "Cash Comparisons",
+      "type": "array"
+    },
+    "data_quality": {
+      "$ref": "#/$defs/DataQuality"
+    },
+    "warnings": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Warnings",
+      "type": "array"
+    }
+  },
+  "required": [
+    "generated_at",
+    "as_of_observation_date",
+    "semantics",
+    "benchmarks",
+    "source_observations",
+    "derived_benchmarks",
+    "cash_comparison_context",
+    "cash_comparisons",
+    "data_quality",
+    "warnings"
+  ],
+  "title": "MarketBenchmarksV1",
+  "type": "object"
+}

@@ -1,0 +1,16 @@
+# Tax profile for after-tax yield comparisons. ALL RATES ARE PERCENT.
+#
+# STATUS: ILLUSTRATIVE — NOT CONFIRMED. These are round, hypothetical example rates so the after-tax arithmetic has
+# something to work with. They describe no real taxpayer. To use your own rates, copy this file to
+# config/tax_profile.local.toml (gitignored), edit it and set status = "user_confirmed".
+#
+# This is a simplified marginal-rate comparison model, not a tax liability calculator, and not tax advice.
+
+status = "illustrative_unconfirmed"   # illustrative_unconfirmed | user_confirmed
+label = "Hypothetical example marginal rates (unconfirmed)"
+
+federal_ordinary_rate = "24.00"   # federal marginal ordinary income rate
+state_rate = "5.00"               # state marginal rate
+local_rate = "0.00"               # local (city) marginal rate
+niit_rate = "3.8"                 # net investment income tax rate
+niit_applies = false              # set true if your income is above the NIIT threshold

@@ -1,0 +1,1308 @@
+{
+  "$defs": {
+    "Allocation": {
+      "additionalProperties": false,
+      "properties": {
+        "capital_usd": {
+          "pattern": "^-?\\d+(\\.\\d+)?$",
+          "title": "Capital Usd",
+          "type": "string"
+        },
+        "cash_usd": {
+          "pattern": "^-?\\d+(\\.\\d+)?$",
+          "title": "Cash Usd",
+          "type": "string"
+        },
+        "treasury_bills": {
+          "items": {
+            "$ref": "#/$defs/BillAllocation"
+          },
+          "title": "Treasury Bills",
+          "type": "array"
+        }
+      },
+      "required": [
+        "capital_usd",
+        "cash_usd",
+        "treasury_bills"
+      ],
+      "title": "Allocation",
+      "type": "object"
+    },
+    "AvailabilityOut": {
+      "additionalProperties": false,
+      "properties": {
+        "date": {
+          "format": "date",
+          "title": "Date",
+          "type": "string"
+        },
+        "accessible_cash_usd": {
+          "pattern": "^-?\\d+(\\.\\d+)?$",
+          "title": "Accessible Cash Usd",
+          "type": "string"
+        },
+        "rollable_usd": {
+          "pattern": "^-?\\d+(\\.\\d+)?$",
+          "title": "Rollable Usd",
+          "type": "string"
+        },
+        "accessible_if_rolling_stopped_usd": {
+          "pattern": "^-?\\d+(\\.\\d+)?$",
+          "title": "Accessible If Rolling Stopped Usd",
+          "type": "string"
+        },
+        "locked_until_maturity_usd": {
+          "pattern": "^-?\\d+(\\.\\d+)?$",
+          "title": "Locked Until Maturity Usd",
+          "type": "string"
+        },
+        "invested_accreted_usd": {
+          "pattern": "^-?\\d+(\\.\\d+)?$",
+          "title": "Invested Accreted Usd",
+          "type": "string"
+        },
+        "total_usd": {
+          "pattern": "^-?\\d+(\\.\\d+)?$",
+          "title": "Total Usd",
+          "type": "string"
+        }
+      },
+      "required": [
+        "date",
+        "accessible_cash_usd",
+        "rollable_usd",
+        "accessible_if_rolling_stopped_usd",
+        "locked_until_maturity_usd",
+        "invested_accreted_usd",
+        "total_usd"
+      ],
+      "title": "AvailabilityOut",
+      "type": "object"
+    },
+    "BenchmarkInput": {
+      "additionalProperties": false,
+      "properties": {
+        "term": {
+          "title": "Term",
+          "type": "string"
+        },
+        "bill": {
+          "title": "Bill",
+          "type": "string"
+        },
+        "benchmark_id": {
+          "title": "Benchmark Id",
+          "type": "string"
+        },
+        "value_pct": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Value Pct"
+        },
+        "convention": {
+          "title": "Convention",
+          "type": "string"
+        },
+        "series_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Series Id"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Source"
+        },
+        "observation_date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Observation Date"
+        },
+        "data_quality": {
+          "title": "Data Quality",
+          "type": "string"
+        }
+      },
+      "required": [
+        "term",
+        "bill",
+        "benchmark_id",
+        "value_pct",
+        "convention",
+        "series_id",
+        "source",
+        "observation_date",
+        "data_quality"
+      ],
+      "title": "BenchmarkInput",
+      "type": "object"
+    },
+    "BillAllocation": {
+      "additionalProperties": false,
+      "properties": {
+        "term": {
+          "title": "Term",
+          "type": "string"
+        },
+        "bill": {
+          "title": "Bill",
+          "type": "string"
+        },
+        "amount_usd": {
+          "pattern": "^-?\\d+(\\.\\d+)?$",
+          "title": "Amount Usd",
+          "type": "string"
+        }
+      },
+      "required": [
+        "term",
+        "bill",
+        "amount_usd"
+      ],
+      "title": "BillAllocation",
+      "type": "object"
+    },
+    "CashFlowOut": {
+      "additionalProperties": false,
+      "properties": {
+        "date": {
+          "format": "date",
+          "title": "Date",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "maturity",
+            "reinvested",
+            "to_cash"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "term": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Term"
+        },
+        "amount_usd": {
+          "pattern": "^-?\\d+(\\.\\d+)?$",
+          "title": "Amount Usd",
+          "type": "string"
+        },
+        "detail": {
+          "title": "Detail",
+          "type": "string"
+        }
+      },
+      "required": [
+        "date",
+        "kind",
+        "term",
+        "amount_usd",
+        "detail"
+      ],
+      "title": "CashFlowOut",
+      "type": "object"
+    },
+    "CashRateOut": {
+      "additionalProperties": false,
+      "properties": {
+        "apy_pct": {
+          "pattern": "^-?\\d+(\\.\\d+)?$",
+          "title": "Apy Pct",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "verification_status": {
+          "title": "Verification Status",
+          "type": "string"
+        },
+        "observation_date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Observation Date"
+        }
+      },
+      "required": [
+        "apy_pct",
+        "label",
+        "verification_status",
+        "observation_date"
+      ],
+      "title": "CashRateOut",
+      "type": "object"
+    },
+    "Income": {
+      "additionalProperties": false,
+      "properties": {
+        "gross_usd": {
+          "pattern": "^-?\\d+(\\.\\d+)?$",
+          "title": "Gross Usd",
+          "type": "string"
+        },
+        "treasury_interest_usd": {
+          "pattern": "^-?\\d+(\\.\\d+)?$",
+          "title": "Treasury Interest Usd",
+          "type": "string"
+        },
+        "treasury_interest_accrued_on_open_bills_usd": {
+          "pattern": "^-?\\d+(\\.\\d+)?$",
+          "title": "Treasury Interest Accrued On Open Bills Usd",
+          "type": "string"
+        },
+        "cash_interest_usd": {
+          "pattern": "^-?\\d+(\\.\\d+)?$",
+          "title": "Cash Interest Usd",
+          "type": "string"
+        },
+        "estimated_tax_usd": {
+          "pattern": "^-?\\d+(\\.\\d+)?$",
+          "title": "Estimated Tax Usd",
+          "type": "string"
+        },
+        "after_tax_usd": {
+          "pattern": "^-?\\d+(\\.\\d+)?$",
+          "title": "After Tax Usd",
+          "type": "string"
+        },
+        "gross_annualized_pct": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Gross Annualized Pct"
+        },
+        "after_tax_annualized_pct": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "After Tax Annualized Pct"
+        }
+      },
+      "required": [
+        "gross_usd",
+        "treasury_interest_usd",
+        "treasury_interest_accrued_on_open_bills_usd",
+        "cash_interest_usd",
+        "estimated_tax_usd",
+        "after_tax_usd",
+        "gross_annualized_pct",
+        "after_tax_annualized_pct"
+      ],
+      "title": "Income",
+      "type": "object"
+    },
+    "Liquidity": {
+      "additionalProperties": false,
+      "properties": {
+        "immediately_accessible_usd": {
+          "pattern": "^-?\\d+(\\.\\d+)?$",
+          "title": "Immediately Accessible Usd",
+          "type": "string"
+        },
+        "minimum_required_usd": {
+          "pattern": "^-?\\d+(\\.\\d+)?$",
+          "title": "Minimum Required Usd",
+          "type": "string"
+        },
+        "shortfall_usd": {
+          "pattern": "^-?\\d+(\\.\\d+)?$",
+          "title": "Shortfall Usd",
+          "type": "string"
+        }
+      },
+      "required": [
+        "immediately_accessible_usd",
+        "minimum_required_usd",
+        "shortfall_usd"
+      ],
+      "title": "Liquidity",
+      "type": "object"
+    },
+    "MarketValueRisk": {
+      "additionalProperties": false,
+      "properties": {
+        "mark_to_market_change_plus_100bp_usd": {
+          "pattern": "^-?\\d+(\\.\\d+)?$",
+          "title": "Mark To Market Change Plus 100Bp Usd",
+          "type": "string"
+        },
+        "note": {
+          "title": "Note",
+          "type": "string"
+        }
+      },
+      "required": [
+        "mark_to_market_change_plus_100bp_usd",
+        "note"
+      ],
+      "title": "MarketValueRisk",
+      "type": "object"
+    },
+    "MatchOut": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "amount_usd": {
+          "pattern": "^-?\\d+(\\.\\d+)?$",
+          "title": "Amount Usd",
+          "type": "string"
+        },
+        "date": {
+          "format": "date",
+          "title": "Date",
+          "type": "string"
+        },
+        "basis": {
+          "title": "Basis",
+          "type": "string"
+        },
+        "evaluated": {
+          "title": "Evaluated",
+          "type": "boolean"
+        },
+        "accessible_cash_usd": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Accessible Cash Usd"
+        },
+        "accessible_if_rolling_stopped_usd": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Accessible If Rolling Stopped Usd"
+        },
+        "remaining_invested_locked_usd": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Remaining Invested Locked Usd"
+        },
+        "scheduled_maturities_before": {
+          "items": {
+            "$ref": "#/$defs/Maturity"
+          },
+          "title": "Scheduled Maturities Before",
+          "type": "array"
+        },
+        "shortfall_usd": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Shortfall Usd"
+        },
+        "cumulative_required_usd": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Cumulative Required Usd"
+        },
+        "cumulative_shortfall_usd": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Cumulative Shortfall Usd"
+        },
+        "depends_on_early_liquidation": {
+          "title": "Depends On Early Liquidation",
+          "type": "boolean"
+        },
+        "insufficient_capital": {
+          "title": "Insufficient Capital",
+          "type": "boolean"
+        },
+        "flags": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Flags",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "amount_usd",
+        "date",
+        "basis",
+        "evaluated",
+        "accessible_cash_usd",
+        "accessible_if_rolling_stopped_usd",
+        "remaining_invested_locked_usd",
+        "scheduled_maturities_before",
+        "shortfall_usd",
+        "cumulative_required_usd",
+        "cumulative_shortfall_usd",
+        "depends_on_early_liquidation",
+        "insufficient_capital",
+        "flags"
+      ],
+      "title": "MatchOut",
+      "type": "object"
+    },
+    "Maturity": {
+      "additionalProperties": false,
+      "properties": {
+        "date": {
+          "format": "date",
+          "title": "Date",
+          "type": "string"
+        },
+        "term": {
+          "title": "Term",
+          "type": "string"
+        },
+        "amount_usd": {
+          "pattern": "^-?\\d+(\\.\\d+)?$",
+          "title": "Amount Usd",
+          "type": "string"
+        }
+      },
+      "required": [
+        "date",
+        "term",
+        "amount_usd"
+      ],
+      "title": "Maturity",
+      "type": "object"
+    },
+    "Purchase": {
+      "additionalProperties": false,
+      "properties": {
+        "term": {
+          "title": "Term",
+          "type": "string"
+        },
+        "bill": {
+          "title": "Bill",
+          "type": "string"
+        },
+        "purchase_date": {
+          "format": "date",
+          "title": "Purchase Date",
+          "type": "string"
+        },
+        "modeled_maturity_date": {
+          "format": "date",
+          "title": "Modeled Maturity Date",
+          "type": "string"
+        },
+        "benchmark_yield_pct": {
+          "pattern": "^-?\\d+(\\.\\d+)?$",
+          "title": "Benchmark Yield Pct",
+          "type": "string"
+        },
+        "yield_series": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Yield Series"
+        },
+        "yield_source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Yield Source"
+        },
+        "yield_observation_date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Yield Observation Date"
+        },
+        "modeled_price_per_100": {
+          "pattern": "^-?\\d+(\\.\\d+)?$",
+          "title": "Modeled Price Per 100",
+          "type": "string"
+        },
+        "purchase_cost_usd": {
+          "pattern": "^-?\\d+(\\.\\d+)?$",
+          "title": "Purchase Cost Usd",
+          "type": "string"
+        },
+        "modeled_maturity_proceeds_usd": {
+          "pattern": "^-?\\d+(\\.\\d+)?$",
+          "title": "Modeled Maturity Proceeds Usd",
+          "type": "string"
+        },
+        "modeled_interest_usd": {
+          "pattern": "^-?\\d+(\\.\\d+)?$",
+          "title": "Modeled Interest Usd",
+          "type": "string"
+        }
+      },
+      "required": [
+        "term",
+        "bill",
+        "purchase_date",
+        "modeled_maturity_date",
+        "benchmark_yield_pct",
+        "yield_series",
+        "yield_source",
+        "yield_observation_date",
+        "modeled_price_per_100",
+        "purchase_cost_usd",
+        "modeled_maturity_proceeds_usd",
+        "modeled_interest_usd"
+      ],
+      "title": "Purchase",
+      "type": "object"
+    },
+    "ReinvestmentExposure": {
+      "additionalProperties": false,
+      "properties": {
+        "reinvestments": {
+          "title": "Reinvestments",
+          "type": "integer"
+        },
+        "reinvested_usd": {
+          "pattern": "^-?\\d+(\\.\\d+)?$",
+          "title": "Reinvested Usd",
+          "type": "string"
+        },
+        "income_at_rates_fixed_at_start_usd": {
+          "pattern": "^-?\\d+(\\.\\d+)?$",
+          "title": "Income At Rates Fixed At Start Usd",
+          "type": "string"
+        },
+        "variable_rate_income_share_pct": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Variable Rate Income Share Pct"
+        }
+      },
+      "required": [
+        "reinvestments",
+        "reinvested_usd",
+        "income_at_rates_fixed_at_start_usd",
+        "variable_rate_income_share_pct"
+      ],
+      "title": "ReinvestmentExposure",
+      "type": "object"
+    },
+    "ReinvestmentOut": {
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "enum": [
+            "gross_reinvested",
+            "after_tax_reinvested",
+            "interest_distributed"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "rolling": {
+          "title": "Rolling",
+          "type": "boolean"
+        },
+        "scenario_effective_date": {
+          "format": "date",
+          "title": "Scenario Effective Date",
+          "type": "string"
+        },
+        "cash_follows_scenario": {
+          "title": "Cash Follows Scenario",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "mode",
+        "rolling",
+        "scenario_effective_date",
+        "cash_follows_scenario"
+      ],
+      "title": "ReinvestmentOut",
+      "type": "object"
+    },
+    "ScenarioOut": {
+      "additionalProperties": false,
+      "properties": {
+        "shift_bps": {
+          "title": "Shift Bps",
+          "type": "integer"
+        },
+        "results": {
+          "items": {
+            "$ref": "#/$defs/ScenarioResult"
+          },
+          "title": "Results",
+          "type": "array"
+        }
+      },
+      "required": [
+        "shift_bps",
+        "results"
+      ],
+      "title": "ScenarioOut",
+      "type": "object"
+    },
+    "ScenarioResult": {
+      "additionalProperties": false,
+      "properties": {
+        "strategy_id": {
+          "title": "Strategy Id",
+          "type": "string"
+        },
+        "after_tax_income_usd": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "After Tax Income Usd"
+        },
+        "gross_income_usd": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Gross Income Usd"
+        },
+        "accessible_if_rolling_stopped_at_horizon_usd": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Accessible If Rolling Stopped At Horizon Usd"
+        },
+        "availability": {
+          "items": {
+            "$ref": "#/$defs/AvailabilityOut"
+          },
+          "title": "Availability",
+          "type": "array"
+        }
+      },
+      "required": [
+        "strategy_id",
+        "after_tax_income_usd",
+        "gross_income_usd",
+        "accessible_if_rolling_stopped_at_horizon_usd",
+        "availability"
+      ],
+      "title": "ScenarioResult",
+      "type": "object"
+    },
+    "StrategyMatches": {
+      "additionalProperties": false,
+      "properties": {
+        "strategy_id": {
+          "title": "Strategy Id",
+          "type": "string"
+        },
+        "matches": {
+          "items": {
+            "$ref": "#/$defs/MatchOut"
+          },
+          "title": "Matches",
+          "type": "array"
+        }
+      },
+      "required": [
+        "strategy_id",
+        "matches"
+      ],
+      "title": "StrategyMatches",
+      "type": "object"
+    },
+    "StrategyOut": {
+      "additionalProperties": false,
+      "properties": {
+        "strategy_id": {
+          "title": "Strategy Id",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "cash_only",
+            "single_maturity",
+            "equal_ladder",
+            "custom_ladder",
+            "cash_and_ladder"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "rolling": {
+          "title": "Rolling",
+          "type": "boolean"
+        },
+        "note": {
+          "title": "Note",
+          "type": "string"
+        },
+        "hypothetical": {
+          "const": true,
+          "title": "Hypothetical",
+          "type": "boolean"
+        },
+        "executable": {
+          "const": false,
+          "title": "Executable",
+          "type": "boolean"
+        },
+        "acquisition_eligible": {
+          "const": false,
+          "title": "Acquisition Eligible",
+          "type": "boolean"
+        },
+        "modeled": {
+          "title": "Modeled",
+          "type": "boolean"
+        },
+        "unavailable_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Unavailable Reason"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        },
+        "allocation": {
+          "$ref": "#/$defs/Allocation"
+        },
+        "liquidity": {
+          "$ref": "#/$defs/Liquidity"
+        },
+        "initial_purchases": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Purchase"
+          },
+          "title": "Initial Purchases",
+          "type": "array"
+        },
+        "maturity_cash_flows": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/CashFlowOut"
+          },
+          "title": "Maturity Cash Flows",
+          "type": "array"
+        },
+        "income": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Income"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "weighted_average_maturity_days": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Wam"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "reinvestment_exposure": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ReinvestmentExposure"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "market_value_risk": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MarketValueRisk"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "capital_availability": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/AvailabilityOut"
+          },
+          "title": "Capital Availability",
+          "type": "array"
+        },
+        "at_horizon": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AvailabilityOut"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "strategy_id",
+        "label",
+        "kind",
+        "rolling",
+        "note",
+        "hypothetical",
+        "executable",
+        "acquisition_eligible",
+        "modeled",
+        "unavailable_reason",
+        "warnings",
+        "allocation",
+        "liquidity"
+      ],
+      "title": "StrategyOut",
+      "type": "object"
+    },
+    "TaxConventions": {
+      "additionalProperties": false,
+      "properties": {
+        "strategy_id": {
+          "title": "Strategy Id",
+          "type": "string"
+        },
+        "results": {
+          "items": {
+            "$ref": "#/$defs/TaxModeResult"
+          },
+          "title": "Results",
+          "type": "array"
+        }
+      },
+      "required": [
+        "strategy_id",
+        "results"
+      ],
+      "title": "TaxConventions",
+      "type": "object"
+    },
+    "TaxModeResult": {
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "title": "Mode",
+          "type": "string"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "gross_income_usd": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Gross Income Usd"
+        },
+        "estimated_tax_usd": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Estimated Tax Usd"
+        },
+        "after_tax_income_usd": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "After Tax Income Usd"
+        }
+      },
+      "required": [
+        "mode",
+        "description",
+        "gross_income_usd",
+        "estimated_tax_usd",
+        "after_tax_income_usd"
+      ],
+      "title": "TaxModeResult",
+      "type": "object"
+    },
+    "TaxOut": {
+      "additionalProperties": false,
+      "properties": {
+        "profile_status": {
+          "title": "Profile Status",
+          "type": "string"
+        },
+        "profile_label": {
+          "title": "Profile Label",
+          "type": "string"
+        },
+        "treasury_interest_rate_pct": {
+          "pattern": "^-?\\d+(\\.\\d+)?$",
+          "title": "Treasury Interest Rate Pct",
+          "type": "string"
+        },
+        "cash_interest_rate_pct": {
+          "pattern": "^-?\\d+(\\.\\d+)?$",
+          "title": "Cash Interest Rate Pct",
+          "type": "string"
+        }
+      },
+      "required": [
+        "profile_status",
+        "profile_label",
+        "treasury_interest_rate_pct",
+        "cash_interest_rate_pct"
+      ],
+      "title": "TaxOut",
+      "type": "object"
+    },
+    "Wam": {
+      "additionalProperties": false,
+      "properties": {
+        "invested": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Invested"
+        },
+        "including_cash": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Including Cash"
+        }
+      },
+      "required": [
+        "invested",
+        "including_cash"
+      ],
+      "title": "Wam",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "source_lab": {
+      "const": "fixed_income_lab",
+      "default": "fixed_income_lab",
+      "title": "Source Lab",
+      "type": "string"
+    },
+    "generated_at": {
+      "format": "date-time",
+      "title": "Generated At",
+      "type": "string"
+    },
+    "as_of_observation_date": {
+      "anyOf": [
+        {
+          "format": "date",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "As Of Observation Date"
+    },
+    "currency": {
+      "const": "USD",
+      "default": "USD",
+      "title": "Currency",
+      "type": "string"
+    },
+    "hypothetical": {
+      "const": true,
+      "title": "Hypothetical",
+      "type": "boolean"
+    },
+    "start_date": {
+      "format": "date",
+      "title": "Start Date",
+      "type": "string"
+    },
+    "horizon_end": {
+      "format": "date",
+      "title": "Horizon End",
+      "type": "string"
+    },
+    "capital_usd": {
+      "pattern": "^-?\\d+(\\.\\d+)?$",
+      "title": "Capital Usd",
+      "type": "string"
+    },
+    "capital_basis": {
+      "const": "hypothetical",
+      "title": "Capital Basis",
+      "type": "string"
+    },
+    "cash_rate": {
+      "$ref": "#/$defs/CashRateOut"
+    },
+    "tax": {
+      "$ref": "#/$defs/TaxOut"
+    },
+    "reinvestment": {
+      "$ref": "#/$defs/ReinvestmentOut"
+    },
+    "benchmark_inputs": {
+      "items": {
+        "$ref": "#/$defs/BenchmarkInput"
+      },
+      "title": "Benchmark Inputs",
+      "type": "array"
+    },
+    "assumptions": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Assumptions",
+      "type": "array"
+    },
+    "strategies": {
+      "items": {
+        "$ref": "#/$defs/StrategyOut"
+      },
+      "title": "Strategies",
+      "type": "array"
+    },
+    "scenarios": {
+      "items": {
+        "$ref": "#/$defs/ScenarioOut"
+      },
+      "title": "Scenarios",
+      "type": "array"
+    },
+    "tax_conventions": {
+      "$ref": "#/$defs/TaxConventions"
+    },
+    "requirements": {
+      "items": {
+        "$ref": "#/$defs/StrategyMatches"
+      },
+      "title": "Requirements",
+      "type": "array"
+    },
+    "limitations": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Limitations",
+      "type": "array"
+    },
+    "note": {
+      "title": "Note",
+      "type": "string"
+    },
+    "warnings": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Warnings",
+      "type": "array"
+    }
+  },
+  "required": [
+    "generated_at",
+    "as_of_observation_date",
+    "hypothetical",
+    "start_date",
+    "horizon_end",
+    "capital_usd",
+    "capital_basis",
+    "cash_rate",
+    "tax",
+    "reinvestment",
+    "benchmark_inputs",
+    "assumptions",
+    "strategies",
+    "scenarios",
+    "tax_conventions",
+    "requirements",
+    "limitations",
+    "note",
+    "warnings"
+  ],
+  "title": "CapitalAlternativesV1",
+  "type": "object"
+}
